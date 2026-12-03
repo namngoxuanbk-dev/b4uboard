@@ -746,13 +746,7 @@
   color: #fff;
 }
 
-/* Boarding Probability Mini Ring inside Decision Cards + Pointer Spotlight */
-#bb-forecast .mis-trip,
-#bb-forecast .mis-panel,
-#bbx-operations .sw-ops-kpi {
-  --sx: 50%;
-  --sy: 50%;
-}
+/* Historical boarding share on each decision card */
 #bb-forecast .mis-trip {
   position: relative;
   overflow: hidden;
@@ -763,7 +757,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(280px circle at var(--sx) var(--sy), rgba(56, 132, 255, 0.11), transparent 65%);
+  background: radial-gradient(280px circle at 85% 0%, rgba(56, 132, 255, 0.11), transparent 65%);
   opacity: 0;
   transition: opacity 220ms ease;
 }
@@ -1298,3 +1292,23 @@ html[data-sw-theme="midnight"] #bbx-operations .ops-chain > li p { color: #aac2d
     transition: none !important;
   }
 }
+
+#bb-forecast .sw-corridor-legend button {
+  min-height: 44px;
+  padding-inline: 13px;
+  background: #203754;
+  color: #edf6ff;
+}
+#bb-forecast .sw-corridor-legend button[aria-pressed="true"] {
+  background: #183e39;
+  border-color: #9ce6d5;
+  color: #bcf5e7;
+}
+#bb-forecast .sw-corridor-legend button:disabled {
+  background: #1b293a;
+  color: #b5c3d2;
+  border-style: dashed;
+  cursor: default;
+}
+.sw-corridor:has(button[data-sw-pick="R1"]:disabled) g[data-sw-pick="R1"],
+.sw-corridor:has(button[data-sw-pick="R2"]:disabled) g[data-sw-pick="R2"] { cursor: default; }

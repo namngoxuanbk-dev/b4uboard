@@ -42,6 +42,8 @@
   let filters = {gate: '', day: '', dataset: 'released'};
   let message = null;
   let observer;
+  let redrawTrend;
+  document.addEventListener('b4u:theme', () => redrawTrend?.());
   let loading = false;
   let navigation = 0;
 
@@ -252,6 +254,10 @@
   function drawTrend(canvas, trend) {
     const context = canvas.getContext?.('2d');
     if (!context) return;
+    const style = getComputedStyle(canvas);
+    const gridColor = style.getPropertyValue('--ops-line').trim();
+    const labelColor = style.getPropertyValue('--ops-muted').trim();
+    const seriesColor = style.getPropertyValue('--ops-blue').trim();
     const width = canvas.clientWidth || 310;
     const height = 172;
     const scale = window.devicePixelRatio || 1;
@@ -268,12 +274,12 @@
     context.textAlign = 'right';
     for (let step = 0; step <= 4; step += 1) {
       const y = bottom - step * (bottom - top) / 4;
-      context.strokeStyle = '#dce5f1';
+      context.strokeStyle = gridColor;
       context.beginPath(); context.moveTo(left, y); context.lineTo(width - right, y); context.stroke();
-      context.fillStyle = '#435779';
+      context.fillStyle = labelColor;
       context.fillText(pct(step * max / 4), left - 6, y + 4);
     }
-    context.strokeStyle = '#2458b2'; context.lineWidth = 2;
+    context.strokeStyle = seriesColor; context.lineWidth = 2;
     context.beginPath();
     points.forEach((point, index) => {
       if (!index || Date.parse(point.date) - Date.parse(points[index - 1].date) > 86400000)
@@ -284,10 +290,10 @@
     context.textAlign = 'center';
     const labelEvery = Math.ceil(points.length / Math.max(2, Math.floor((width - left) / 50)));
     points.forEach((point, index) => {
-      context.fillStyle = '#2458b2';
+      context.fillStyle = seriesColor;
       context.beginPath(); context.arc(point.x, point.y, 3.8, 0, Math.PI * 2); context.fill();
       if (index % labelEvery === 0) {
-        context.fillStyle = '#435779';
+        context.fillStyle = labelColor;
         context.fillText(day(point.date), Math.max(20, Math.min(width - 20, point.x)), height - 8);
       }
     });
@@ -433,6 +439,7 @@
     navButton.querySelector('span').textContent = t('Vận hành MIS', 'MIS operations');
     if (root.dataset.view !== 'operations') return;
     observer?.disconnect();
+    redrawTrend = null;
     const data = window.B4UMISTrackB(en());
     const staff = view === 'manager' || view === 'observer';
     const report = view === 'manager' ? office.report(filters) : null;
@@ -451,9 +458,10 @@
       (message ? esc(message) : '') + '</p>' + body;
     const canvas = panel.querySelector('#ops-trend');
     if (canvas) {
-      drawTrend(canvas, report.trend);
+      redrawTrend = () => drawTrend(canvas, report.trend);
+      redrawTrend();
       if (window.ResizeObserver) {
-        observer = new ResizeObserver(() => drawTrend(canvas, report.trend));
+        observer = new ResizeObserver(redrawTrend);
         observer.observe(canvas);
       }
     }
@@ -632,6 +640,7 @@
       navigation += 1;
       office.setRole('student');
       observer?.disconnect();
+      redrawTrend = null;
     }
   });
   routeObserver.observe(root, {attributes:true, attributeFilter:['data-view']});

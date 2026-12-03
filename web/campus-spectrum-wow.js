@@ -166,14 +166,16 @@
 
   function applyTheme(id) {
     currentTheme = id;
-    if (id === 'morning') document.documentElement.removeAttribute('data-sw-theme');
-    else document.documentElement.setAttribute('data-sw-theme', id);
-    try { localStorage.setItem(THEME_KEY, id); } catch {}
+    if ((document.documentElement.dataset.swTheme || 'morning') !== id) {
+      if (id === 'morning') delete document.documentElement.dataset.swTheme;
+      else document.documentElement.dataset.swTheme = id;
+      document.dispatchEvent(new Event('b4u:theme'));
+    }
     const btn = document.querySelector('#bb-forecast .sw-theme-btn');
     if (btn) {
       const spec = THEMES.find(x => x.id === id) || THEMES[0];
       const lbl = btn.querySelector('.sw-theme-label');
-      if (lbl) lbl.textContent = isVI() ? spec.vi : spec.en;
+      setText(lbl, isVI() ? spec.vi : spec.en);
       btn.setAttribute('aria-label', (isVI() ? 'Đổi không gian hiển thị: ' : 'Switch atmosphere: ') + (isVI() ? spec.vi : spec.en));
     }
   }
@@ -191,6 +193,7 @@
         const idx = THEMES.findIndex(x => x.id === currentTheme);
         const next = THEMES[(idx + 1) % THEMES.length];
         applyTheme(next.id);
+        try { localStorage.setItem(THEME_KEY, next.id); } catch {}
       });
       tools.prepend(btn);
     }
@@ -218,7 +221,7 @@
           footerLeft.append(eta);
         }
         const info = CAMPUS_ETA[code] || CAMPUS_ETA.HCMUT;
-        eta.textContent = isVI() ? info.vi : info.en;
+        setText(eta, isVI() ? info.vi : info.en);
       }
     };
     if (!net.dataset.swBound) {
@@ -525,7 +528,9 @@
     const pctB = statB?.est?.known ? Math.round(statB.est.share * 100) : null;
     const vi = isVI();
 
-    const sig = `${mainId}|${campus}|${depart}|${pctA}|${pctB}|${rel?.id}|${getLang()}`;
+    const canChoose = id => Boolean(results.querySelector(`.mis-trip[data-trip="${id}"] [data-mis-action="choose"]`));
+    const choiceState = id => `aria-pressed="${mainId === id}" ${mainId !== id && !canChoose(id) ? 'disabled' : ''}`;
+    const sig = `${canChoose('R1')}|${canChoose('R2')}|${mainId}|${campus}|${depart}|${pctA}|${pctB}|${rel?.id}|${getLang()}`;
     let mapEl = results.querySelector('.sw-corridor');
     if (mapEl && mapEl.dataset.sig === sig) return;
     if (!mapEl) {
@@ -572,8 +577,8 @@
       `</svg>` +
       `<div class="sw-corridor-legend"><span>${esc(vi ? 'Đang chọn chính:' : 'Active primary:')} <strong style="color:#fff">${esc(mainTitle)}</strong></span>` +
       `<div style="display:flex;gap:6px">` +
-        `<button type="button" data-sw-pick="R2" class="${isBMain ? 'is-selected' : ''}">Bus B · ${esc(vi ? 'Cổng 2' : 'Gate 2')}</button>` +
-        `<button type="button" data-sw-pick="R1" class="${isAMain ? 'is-selected' : ''}">Bus A · ${esc(vi ? 'Cổng 1' : 'Gate 1')}</button>` +
+        `<button type="button" data-sw-pick="R2" ${choiceState('R2')} class="${isBMain ? 'is-selected' : ''}">Bus B · ${esc(vi ? 'Cổng 2' : 'Gate 2')}</button>` +
+        `<button type="button" data-sw-pick="R1" ${choiceState('R1')} class="${isAMain ? 'is-selected' : ''}">Bus A · ${esc(vi ? 'Cổng 1' : 'Gate 1')}</button>` +
       `</div></div>`;
 
     if (!mapEl.dataset.swClick) {
@@ -583,7 +588,13 @@
         if (!target) return;
         const routeId = target.dataset.swPick;
         const chooseBtn = studio.querySelector(`.mis-trip[data-trip="${routeId}"] button[data-mis-action="choose"]`);
-        if (chooseBtn) chooseBtn.click();
+        if (!chooseBtn) return;
+        const keyboard = e.detail === 0;
+        chooseBtn.click();
+        if (keyboard) {
+          renderCorridorMap(studio);
+          studio.querySelector(`.sw-corridor button[data-sw-pick="${routeId}"]`)?.focus({preventScroll: true});
+        }
       });
     }
   }
@@ -674,16 +685,8 @@
       }
     }
 
-    // Mini SVG Boarding Probability Rings + pointer spotlight inside each Bus trip card
+    // Historical boarding share for each bus card
     studio.querySelectorAll('.mis-trip').forEach(card => {
-      if (!card.dataset.swSpot && !reduceMotion()) {
-        card.dataset.swSpot = '1';
-        card.addEventListener('pointermove', e => {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--sx', (e.clientX - r.left).toFixed(0) + 'px');
-          card.style.setProperty('--sy', (e.clientY - r.top).toFixed(0) + 'px');
-        });
-      }
       if (card.querySelector('.sw-trip-ring')) return;
       const ev = card.querySelector('.mis-evidence');
       if (!ev) return;
@@ -787,21 +790,21 @@
     const meta = jr.querySelector('.mis-saved-meta');
     if (meta && !jr.querySelector('.sw-pass-banner')) {
       const mainCard = jr.querySelector('.mis-trip[data-role="main"]');
-      const title = mainCard?.querySelector('h3')?.textContent?.trim() || 'Bus B';
-      const arrival = mainCard?.querySelector('.mis-time dd')?.textContent?.trim() || '06:54–06:59';
-      const dds = [...meta.querySelectorAll('dd')].map(d => d.textContent.trim());
-      const releaseId = dds[1] || 'MIS-0700-v1';
-      const campus = dds[2] || 'HCMUT';
-      const depart = dds[4] || '06:30';
-      const deadline = dds[5] || '07:00';
-      const vi = isVI();
-      const storeLabel = isSQLiteLive()
-        ? (vi ? 'VÉ HÀNH TRÌNH KTX KHU B · LƯU SQLITE' : 'CAMPUS BOARDING PASS · SQLITE PERSISTED')
-        : (vi ? 'VÉ HÀNH TRÌNH KTX KHU B · BẢN LƯU CỤC BỘ' : 'CAMPUS BOARDING PASS · LOCAL DECISION RECORD');
+      const copy = key => window.B4UMISCopy(key, getLang());
+      const title = mainCard?.querySelector('h3')?.textContent?.trim();
+      const arrival = mainCard?.querySelector('.mis-time dd')?.textContent?.trim();
+      const arrivalLabel = mainCard?.querySelector('.mis-time dt')?.textContent;
+      const values = [...meta.querySelectorAll('dd')].map(node => node.textContent.trim());
+      const [, releaseId, campus, , depart, deadline] = values;
+      if (!title || !arrival || !releaseId || !campus || !depart || !deadline) return;
+      const storage = window.B4UAccounts?.active() ? 'cloudSaved'
+        : typeof window.B4UMISOps?.office?.connected === 'function' ? 'saved' : 'browserSaved';
+      const storeLabel = copy(storage);
+      const tripContext = [copy('depart') + ' ' + depart, copy('deadline') + ' ' + deadline, releaseId].join(' · ');
 
       const banner = document.createElement('section');
       banner.className = 'sw-pass-banner';
-      banner.innerHTML = `<div><div class="sw-pass-kicker">✦ ${esc(storeLabel)}</div><div class="sw-pass-route"><span>KTX Khu B</span><span class="sw-pass-arrow">🚌 ${esc(title)} →</span><span>${esc(campus)}</span></div><div class="sw-pass-sub">${esc(vi ? `Rời KTX ${depart} · Vào lớp ${deadline} · Dữ liệu ${releaseId}` : `Leave ${depart} · Class ${deadline} · Snapshot ${releaseId}`)}</div></div><div class="sw-pass-stub"><strong>${esc(arrival)}</strong><small>${esc(vi ? 'Giờ đến dự kiến' : 'Est. arrival')}</small><div class="sw-pass-barcode" aria-hidden="true"></div></div>`;
+      banner.innerHTML = `<div><div class="sw-pass-kicker">✦ ${esc(storeLabel)}</div><div class="sw-pass-route"><span>KTX Khu B</span><span class="sw-pass-arrow">🚌 ${esc(title)} →</span><span>${esc(campus)}</span></div><div class="sw-pass-sub">${esc(tripContext)}</div></div><div class="sw-pass-stub"><strong>${esc(arrival)}</strong><small>${esc(arrivalLabel)}</small><div class="sw-pass-barcode" aria-hidden="true"></div></div>`;
       const options = jr.querySelector('.mis-options');
       if (options) options.parentElement.insertBefore(banner, options);
     }
@@ -993,9 +996,8 @@
       : view === 'operations' ? document.getElementById('bbx-operations')
       : document.getElementById('bbx-' + view);
     if (!target) return;
-    target.classList.remove('sw-view-enter');
-    void target.offsetWidth;
-    target.classList.add('sw-view-enter');
+    document.querySelector('#bb-forecast .sw-view-enter')?.classList.remove('sw-view-enter');
+    if (!reduceMotion()) target.classList.add('sw-view-enter');
   }
 
   let rafId = 0;

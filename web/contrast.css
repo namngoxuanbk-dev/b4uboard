@@ -61,3 +61,172 @@ html[data-sw-theme="midnight"] #bb-forecast :is(button, input, select, summary, 
   outline: 2px solid #83e3d5 !important;
   outline-offset: 3px;
 }
+
+/* Component surfaces and their foregrounds must change together. The old screens
+   set literal colors on nested text as well as on the outer cards. */
+html[data-sw-theme="midnight"] #bb-forecast {
+  --night-raised: #203754;
+  --night-line: #415d7b;
+  --night-accent: #a6d4ff;
+  --night-active: #23476b;
+  --night-success: #9ce6d5;
+  --night-success-bg: #183e39;
+  --night-warn: #ffe0a6;
+  --night-warn-bg: #46351d;
+  --night-error: #ffd1dc;
+  --night-error-bg: #482a38;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(#bbx-operations, #mis-journey, #mis-studio, #bbx-routes, #bbx-journey) {
+  .mis-button:not(.is-primary, .is-ahihi), .ops-quicklink {
+    background: var(--night-raised) !important;
+    color: var(--midnight-label) !important;
+    border-color: var(--night-line) !important;
+  }
+  .mis-button[aria-pressed="true"], .mis-button.is-primary {
+    background: #254e91 !important;
+    border-color: #729bd7 !important;
+    color: white !important;
+  }
+  .mis-arrival-tag, .mis-evidence .mis-coverage, .ops-alert, .ops-state {
+    background: var(--night-warn-bg) !important;
+    color: var(--night-warn) !important;
+  }
+  .mis-arrival-tag[data-band="onTime"], .ops-alert[data-alert-count="0"],
+  .ops-state:is([data-state="published"], [data-state="staged"]) {
+    background: var(--night-success-bg) !important;
+    color: var(--night-success) !important;
+  }
+  .ops-error, .ops-state[data-state="rejected"], .mis-arrival-tag[data-band="late"] {
+    background: var(--night-error-bg) !important;
+    color: var(--night-error) !important;
+  }
+}
+
+html[data-sw-theme="midnight"] #bb-forecast #bbx-operations {
+  --ops-ink: var(--midnight-label);
+  --ops-muted: var(--midnight-soft);
+  --ops-line: var(--night-line);
+  --ops-blue: #82b6ff;
+  :is(.ops-metric, .ops-chain-sample, .ops-support > div, .ops-cases > li, .ops-table-wrap th, .ops-message) {
+    background: var(--midnight-panel) !important;
+    color: var(--ops-ink);
+    border-color: var(--ops-line);
+  }
+  :is(.ops-db-status, .ops-db-counts > div) { background: var(--night-raised); color: var(--ops-ink); }
+  :is(.ops-db-counts dt, .ops-db-log) { color: var(--ops-muted); }
+  .ops-db-status[data-connected="false"] { background: var(--night-warn-bg); color: var(--night-warn); }
+  :is(.ops-kicker, .ops-chain .ops-meta, .ops-details summary) { color: var(--night-accent); }
+  .ops-chain > li::marker { color: var(--night-accent); }
+  .ops-bar-track { background: var(--night-raised); }
+  .ops-bar[data-gate="back"] .ops-bar-track > i { background: var(--night-success); }
+}
+
+html[data-sw-theme="midnight"] #bb-forecast #mis-journey {
+  .mis-empty { background: var(--midnight-panel) !important; border-color: var(--night-line) !important; }
+  .mis-empty p, .sw-ghost-pass small { color: var(--midnight-soft) !important; }
+  .sw-ghost-chips span, .sw-pass-arrow { background: var(--night-active); color: var(--midnight-label); }
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(#bbx-routes, #bbx-journey) {
+  :is(.u19-panel, .u19-card, .u19-gallery, .u19-why, .jr-surface, .jr-mini-card, .jr-next-card,
+    .bbx9-filters, .bbx9-backup, .bbx9-backup-route, .bbx9-comparison, .bbx9-verification,
+    .bbx9-platform, .bbx9-reason-panel, .bbx9-next-grid > *, .bbx9-compare-card) {
+    background: var(--midnight-panel) !important;
+    color: var(--midnight-label) !important;
+    border-color: var(--night-line) !important;
+    backdrop-filter: none !important;
+  }
+  :is(.u19-meta > div, .v22s-saved, .u19-pill, .u19-status, .bbx9-secondary,
+    .mis-catalogue-scope, .bbx9-backup-chance, .bbx9-chevron, .v231-demo-label, .u19-action) {
+    background: var(--night-raised) !important;
+    color: var(--midnight-label) !important;
+    border-color: var(--night-line) !important;
+  }
+  :is(.u19-head, .u19-card, .u19-why, .u19-gallery, .v22s-saved, .jr-surface)
+    :is(h1, h2, h3, h4, b, strong, summary, dt) { color: var(--midnight-label) !important; }
+  :is(.u19-panel, .u19-gallery, .jr-surface) :is(p, small, dd),
+  :is(.v22s-saved > span, .u19-eyebrow, .bbx9-field small, .bbx9-section-head > span,
+    .bbx9-next-grid span, .bbx9-platform-desc span, .bbx9-backup-times > span) {
+    color: var(--midnight-soft) !important;
+  }
+  .u19-card.is-selected, .bbx9-compare-card.chosen { border-color: #81cbbd !important; box-shadow: inset 0 3px #81cbbd !important; }
+  .u19-chip, .bbx9-best-pill, .bbx9-backup-row em { background: var(--night-success-bg) !important; color: var(--night-success) !important; }
+  :is(.u19-chip.is-unknown, .u19-chip.is-alert, .bbx9-backup-head > span, .bbx9-backup-note) {
+    background: var(--night-warn-bg) !important; color: var(--night-warn) !important;
+  }
+  .u19-action.is-primary, .bbx9-action { background: #254e91 !important; color: white !important; }
+  .bbx9-hero { background: var(--midnight-panel) !important; }
+  .bbx9-hero::after { background: linear-gradient(90deg, #142640 18%, #142640f0 50%, #14264080); }
+  .bbx9-hero-copy h1 span { background: none; color: var(--night-success); -webkit-text-fill-color: var(--night-success); }
+  .bbx9-route :is(.bbx9-kicker, .bbx9-exchange) { color: var(--night-accent); }
+  .bbx9-recommend { background-color: #10356d; }
+  :is(.bbx9-recommend-top small, .bbx9-rbadge, .bbx9-backup-logo) { background-color: var(--night-active) !important; color: white !important; }
+  .bbx9-compare-stats .is-late b { color: var(--night-error) !important; }
+  .bbx9-reason-panel p span { background: var(--night-success-bg); color: var(--night-success); }
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(#bbx-settings, #bbx-notifications, #bbx-reports) {
+  :is(.bbx-glass, .v20-profile-shell, .b4r-panel, .b4r-filters, .b4r-dataset-strip, .b4r-stop-card,
+    .nx-panel, .nx-item, .nx-pref, .nx-metric, .nx-tool-grid > *, .v7-nx-empty) {
+    background: var(--midnight-panel) !important;
+    border-color: var(--night-line) !important;
+    color: var(--midnight-label) !important;
+  }
+  :is(.v20-stat, .v7-set-row, .v7-data-row, .bbx-note-card, .v20-scenario-box, .v20-a11y-preview,
+    .v15-about-settings, .bbx-lang-option, .bbx-outline, .b4r-kpi, .b4r-filter, .b4r-stop-score,
+    .jr-top-field, .b4r-hero-stat, .b4r-action-light, .b4r-stop-foot, .nx-tabs button, .nx-category,
+    .nx-pref-icon, .nx-circle, .nx-zap, .nx-flow-icon, .nx-metric-icon, .nx-priority-spot) {
+    background: var(--night-raised) !important;
+    color: var(--midnight-label) !important;
+    border-color: var(--night-line) !important;
+  }
+  :is(.bbx-head, .v20-profile-hero, .b4r-hero-copy, .nx-hero-copy) {
+    background: var(--midnight-panel) !important;
+    border-radius: 14px;
+    padding: clamp(12px, 2vw, 20px);
+  }
+  :is(h1, h2, h3, h4, strong, b, label, summary, .bbx-section-title, .nx-message, .b4r-stop-num) {
+    color: var(--midnight-label) !important;
+  }
+  :is(p, small, dt, .bbx-muted, .nx-feed-note, .nx-pref-name, .nx-flow-disclaimer,
+    .nx-history-empty, .b4r-note, .jr-history-empty) { color: var(--midnight-soft) !important; }
+  :is(.nx-kicker, .bbx-eyebrow, .v20-kicker, .nx-dotlabel) { color: var(--night-accent) !important; }
+  :is(.v20-profile-pills > span, .v20-a11y-badge, .bbx-lang-option.selected, .nx-tabs .active) {
+    background: var(--night-active) !important; color: var(--midnight-label) !important; border-color: #6994c5 !important;
+  }
+}
+
+html[data-sw-theme="midnight"] #bb-forecast #mis-studio {
+  :is(.sw-scrub-val, .campus-time-deadline, .em-limit-value) { color: var(--night-accent) !important; }
+  .campus-time-deadline { background: var(--night-raised) !important; }
+  .mis-hero h1 { color: var(--midnight-label) !important; -webkit-text-fill-color: var(--midnight-label) !important; }
+  .em-limit-label { color: var(--midnight-soft); }
+}
+
+html[data-sw-theme="midnight"] #bb-forecast {
+  #bbx-settings .v20-field > span, #bbx-reports .jr-outcome-inline legend,
+  #bbx-notifications :is(.nx-section-heading, .nx-item-side) button,
+  #bboard-home .b4mis-shortcuts button > b { color: var(--night-accent) !important; }
+  #bboard-home .b4home-hero .b4mis-hero-copy .campus-sample, #bbx-reports .jr-outcome-inline label > span {
+    background: var(--night-raised) !important;
+    color: var(--midnight-label) !important;
+    border-color: var(--night-line) !important;
+  }
+  #bbx-reports .jr-outcome-inline input:checked + span {
+    background: var(--night-active) !important;
+    outline: 2px solid var(--night-accent);
+  }
+  #bboard-home .b4home-hero .b4mis-hero-copy .campus-sample span { color: inherit !important; }
+  :is(.sw-margin-chip.is-safe, .sw-radar-delta) { background: var(--night-success-bg); color: var(--night-success); }
+  .sw-margin-chip.is-risk { background: var(--night-warn-bg); color: var(--night-warn); }
+  .sw-margin-chip.is-late { background: var(--night-error-bg); color: var(--night-error); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bb-forecast :is(.u19-card, .nx-item, .mis-trip, .ops-metric, .sw-trip-ring .ring-fg) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
