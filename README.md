@@ -135,3 +135,21 @@ Luồng dùng API và ghi dữ liệu bền vững chạy bằng `server.py` (Py
 với SQLite trên máy chủ. Cấu hình Vercel này chỉ phục vụ bản tĩnh. Để đưa
 luồng SQLite lên mạng cần môi trường chạy backend và lưu trữ bền vững,
 cùng cơ chế xác thực thay cho vai trò demo.
+
+
+## B4UBoard Ahihi trên Vercel
+
+Ahihi là chatbot trong ứng dụng, dùng Dify Chatflow qua REST. Vercel Function
+`/api/ahihi` đọc `DIFY_API_URL`, `DIFY_API_KEY` và `COPILOT_ACCESS_CODE`
+trong môi trường Production. URL dự kiến là `https://api.dify.ai/v1`.
+Build tĩnh không cần và không xuất các biến này.
+
+Mã truy cập mở phiên 4 giờ trong cookie HttpOnly. Cuộc trò chuyện dùng
+một định danh ngẫu nhiên và giữ ngữ cảnh bằng mã cuộc trò chuyện được ký.
+Giao diện gửi nội dung câu hỏi sang Dify và giữ transcript trong bộ nhớ tab.
+Hạn mức yêu cầu đơn giản áp dụng trên từng instance Vercel Function.
+Khi mở rộng thử nghiệm công khai, cấu hình hạn mức ở lớp Vercel Firewall.
+
+Các câu hỏi gợi ý dựa trên ca MIS 07:00, độ phủ quan sát theo cổng và Plan B.
+Chatbot giải thích và gợi ý. Quy tắc xếp hạng và dữ liệu đã duyệt vẫn nằm trong
+Decision Studio. Bản Python cục bộ tiếp tục chạy độc lập với dịch vụ chat.
