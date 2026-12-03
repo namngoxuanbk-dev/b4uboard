@@ -141,7 +141,8 @@ cùng cơ chế xác thực thay cho vai trò demo.
 
 Ahihi là chatbot trong ứng dụng, dùng Dify Chatflow qua REST. Vercel Function
 `/api/ahihi` đọc `DIFY_API_URL`, `DIFY_API_KEY` và `COPILOT_ACCESS_CODE`
-trong môi trường Production. URL dự kiến là `https://api.dify.ai/v1`.
+trong môi trường Production. URL mặc định là `https://api.dify.ai/v1`.
+Khi endpoint báo 503, Vercel Runtime Logs cho biết tên biến thiếu hoặc sai cấu hình.
 Build tĩnh không cần và không xuất các biến này.
 
 Mã truy cập mở phiên 4 giờ trong cookie HttpOnly. Cuộc trò chuyện dùng

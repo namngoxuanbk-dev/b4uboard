@@ -48,10 +48,18 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST');
     return send(405, {error: 'method'});
   }
-  const upstream = process.env.DIFY_API_URL?.trim().replace(/\/+$/, '');
+  const cloud = 'https://api.dify.ai/v1';
+  const upstream = (process.env.DIFY_API_URL?.trim() || cloud)
+    .replace(/\/+$/, '').replace(/\/chat-messages$/, '');
   const apiKey = process.env.DIFY_API_KEY?.trim();
   const accessCode = process.env.COPILOT_ACCESS_CODE;
-  if (upstream !== 'https://api.dify.ai/v1' || !apiKey || !accessCode) {
+  const configuration = [
+    !apiKey && 'DIFY_API_KEY is missing',
+    !accessCode && 'COPILOT_ACCESS_CODE is missing',
+    upstream !== cloud && 'DIFY_API_URL must point to the Dify Cloud API',
+  ].filter(Boolean);
+  if (configuration.length) {
+    console.warn('Ahihi configuration: %s', configuration.join('; '));
     return send(503, {error: 'unavailable'});
   }
   const key = mac(apiKey, 'ahihi:' + accessCode);
