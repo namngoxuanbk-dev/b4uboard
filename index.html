@@ -12946,13 +12946,13 @@ paint();
     {id: 'walk', mode: 'walk', gate: null, fare: 0, walk: 40, duration: [40, 45]},
   ];
   const sampleRows = [
-    ['R1', 'front', '2026-11-23', '06:35', 40, 8],
-    ['R1', 'front', '2026-11-23', '06:42', 35, 7],
-    ['R1', 'front', '2026-11-24', '06:38', 45, 9],
-    ['R2', 'back', '2026-11-23', '06:39', 24, 1],
-    ['R2', 'back', '2026-11-23', '06:42', 26, 1],
-    ['R2', 'back', '2026-11-24', '06:40', 28, 2],
-    ['R2', 'back', '2026-11-25', '06:44', 22, 1],
+    // Master Report, Section 4.8, Table 4.4 (synthetic): Bus A 24/120 = 20%, Bus B 5/84 = 5.95% (shown as 6%)
+    ['R1', 'front', '2026-11-23', '06:36', 40, 8],
+    ['R1', 'front', '2026-11-23', '06:41', 35, 7],
+    ['R1', 'front', '2026-11-24', '06:39', 45, 9],
+    ['R2', 'back', '2026-11-23', '06:42', 28, 2],
+    ['R2', 'back', '2026-11-24', '06:40', 30, 2],
+    ['R2', 'back', '2026-11-24', '06:44', 26, 1],
   ].map(([route, gate, date, time, attempts, left], i) => ({
     id: 'O' + (i + 1), route, gate, date, time, attempts, left,
     direction: 'campus', dayType: 'teaching', service: 'sample-1', status: 'accepted',
@@ -12962,10 +12962,10 @@ paint();
     const variant = {base: 1, priority: 2, unknown: 3, expired: 4}[name] || 1;
     const trips = baseTrips.map(trip => ({...trip, duration: [...trip.duration], schedule: trip.schedule ? [...trip.schedule] : null}));
     if (variant === 2) trips[0].duration = [20, 27];
-    const rows = (variant === 3 ? sampleRows.filter(row => row.id !== 'O6' && row.id !== 'O7') : sampleRows);
+    const rows = (variant === 3 ? sampleRows.filter(row => row.id !== 'O4') : sampleRows);
     return {
       id: 'MIS-0700-v' + variant, asOf: '2026-11-27', validThrough: variant === 4 ? '2026-11-30' : '2026-12-18',
-      source: 'Table 4.1 · Appendix A', campus: 'HCMUT', service: 'sample-1',
+      source: 'Table 4.2 · Table 4.4', campus: 'HCMUT', service: 'sample-1',
       window: ['06:30', '06:45'], trips, rows: rows.map(row => ({...row})),
       teachingWeeks: ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14'],
     };
@@ -13215,7 +13215,7 @@ paint();
     missed: ['Không lên được', 'Left behind', '乗車できなかった', '未能上车', '탑승하지 못함'],
     resultReport: ['Ghi nhận tại trạm', 'Record boarding outcome', '乗車結果を記録', '记录上车结果', '탑승 결과 기록'],
     legacy: ['Hành trình từ bản demo trước', 'Journey from the earlier demo', '旧デモの行程', '旧版演示行程', '이전 데모 여정'],
-    note: ['Số liệu minh họa từ Bảng 4.1 và Phụ lục A.', 'Illustrative data from Table 4.1 and Appendix A.', '表4.1と付録Aの例示データ。', '示例数据来自表 4.1 和附录 A。', '표 4.1 및 부록 A의 예시 자료.'],
+    note: ['Số liệu minh họa từ Bảng 4.2 và Bảng 4.4.', 'Illustrative data from Table 4.2 and Table 4.4.', '表4.2と表4.4の例示データ。', '示例数据来自表 4.2 和表 4.4。', '표 4.2 및 표 4.4의 예시 자료.'],
     scope: ['Danh mục minh họa. Decision Studio dùng bản dữ liệu riêng đã kiểm tra trong demo.', 'Illustrative catalogue. Decision Studio uses the checked demo release.', '例示の一覧です。比較には確認済みの模擬データを使います。', '示例目录。行程比较使用已核查的演示数据。', '예시 목록입니다. 경로 비교에는 검토된 데모 자료를 사용합니다.'],
   };
   const languages = ['vi', 'en', 'ja', 'zh-CN', 'ko'];
@@ -13229,7 +13229,7 @@ paint();
   const M = globalThis.B4UMISModel;
   const DATE = '2026-12-01';
   const ALERT_RATE = 0.15;
-  const STORAGE_KEY = 'b4uboard-track-b-office-v1';
+  const STORAGE_KEY = 'b4uboard-track-b-office-v2';
   const CASES = ['morning', 'unknown', 'bounds', 'publish', 'offline'];
   const CONDITIONS = ['normal', 'disrupted', 'mismatch'];
   const ROLES = ['student', 'observer', 'manager'];
@@ -14160,8 +14160,8 @@ paint();
           id: 'morning', title: t('Đi học lúc 07:00', 'Reach class at 07:00'), action: 'case-base',
           steps: t('Mở ca mẫu. Đọc giờ đến, tỷ lệ không lên được xe và lý do loại hai phương án. Sau đó lưu hành trình.',
             'Open the sample. Read arrival, boarding evidence and both exclusions, then save the plan.'),
-          expected: t('Bus B đứng đầu với 5/100 lượt. Bus A là Plan B. Xe công nghệ vượt 10.000 đ và đi bộ vượt 12 phút.',
-            'Bus B ranks first with 5/100 attempts left behind. Bus A is Plan B. Ride-hailing exceeds VND 10,000 and walking exceeds 12 minutes.'),
+          expected: t('Bus B đứng đầu với 5/84 lượt. Bus A là Plan B. Xe công nghệ vượt 10.000 đ và đi bộ vượt 12 phút.',
+            'Bus B ranks first with 5/84 attempts left behind. Bus A is Plan B. Ride-hailing exceeds VND 10,000 and walking exceeds 12 minutes.'),
         },
         {
           id: 'unknown', title: t('Thiếu quan sát tại Cổng 2', 'Missing Gate 2 evidence'), action: 'case-unknown',
@@ -14180,8 +14180,8 @@ paint();
           id: 'publish', title: t('Duyệt bản ghi và phát hành', 'Review a record and publish'), action: 'example-warning',
           steps: t('Gửi ca Bus B ngày 27/11 với 32/40 lượt không lên được. Chuyển vai Quản lý, duyệt đúng hàng đó, xem bản dự thảo rồi phát hành.',
             'Submit the 27 Nov Bus B observation with 32/40 left behind. Switch to Manager, approve that row, inspect the draft and publish it.'),
-          expected: t('Ở bản gốc, Bus B đổi từ 5/100 lên 37/140 khi chỉ phát hành hàng này. Cảnh báo xuất hiện và hai màn sinh viên đọc bản mới.',
-            'From the initial release, publishing only this row changes Bus B from 5/100 to 37/140. An alert appears and both student screens read the new release.'),
+          expected: t('Ở bản gốc, Bus B đổi từ 5/84 lên 37/124 khi chỉ phát hành hàng này. Cảnh báo xuất hiện và hai màn sinh viên đọc bản mới.',
+            'From the initial release, publishing only this row changes Bus B from 5/84 to 37/124. An alert appears and both student screens read the new release.'),
         },
         {
           id: 'offline', title: t('Mở lại hành trình đã lưu', 'Reopen an offline plan'), action: 'journey',
@@ -17038,7 +17038,7 @@ html[data-sw-theme="midnight"] #bbx-operations .ops-chain > li p { color: #aac2d
     const getItems = () => {
       const vi = isVI();
       return [
-        { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Chạy ca mẫu 07:00 → HCMUT' : 'Run 07:00 HCMUT demo', sub: vi ? 'So sánh Bus B (5%) và Bus A (20%)' : 'Compare Bus B (5%) & Bus A (20%)', tag: '07:00', run: () => window.B4UMISStudent?.open('decision', 'base') },
+        { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Chạy ca mẫu 07:00 → HCMUT' : 'Run 07:00 HCMUT demo', sub: vi ? 'So sánh Bus B (6%) và Bus A (20%)' : 'Compare Bus B (6%) & Bus A (20%)', tag: '07:00', run: () => window.B4UMISStudent?.open('decision', 'base') },
         { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Dự báo lên xe (2 cổng KTX B)' : 'Boarding Forecast (2 gates)', sub: vi ? 'Radar áp lực lên xe theo khung giờ' : 'Gate pressure radar by window', tag: vi ? 'Dự báo' : 'Forecast', run: () => document.querySelector('#bbx-main-sidebar .bbf-nav [data-nav="forecast"]')?.click() },
         { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Vận hành MIS · Value Chain & SQLite' : 'MIS Operations · Value Chain & SQLite', sub: vi ? 'Nhập ca cảnh báo 32/40 & phát hành MIS-PILOT-v2' : 'Submit alert 32/40 & publish MIS-PILOT-v2', tag: 'MIS', run: () => document.querySelector('#bbx-main-sidebar .bbf-nav [data-nav="operations"]')?.click() },
         { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Hành trình của tôi' : 'My Journey', sub: vi ? 'Mở vé điện tử & phương án dự phòng Plan B' : 'Open digital boarding pass & Plan B', tag: vi ? 'Vé' : 'Pass', run: () => document.querySelector('#bbx-main-sidebar .bbf-nav [data-nav="journey"]')?.click() },
@@ -17577,7 +17577,7 @@ html[data-sw-theme="midnight"] #bbx-operations .ops-chain > li p { color: #aac2d
 
       const ghost = document.createElement('div');
       ghost.className = 'sw-ghost-pass';
-      ghost.innerHTML = `<small>${esc(vi ? 'Xem trước vé hành trình' : 'Boarding pass preview')}</small><strong>KTX Khu B → HCMUT (07:00)</strong><p>${esc(vi ? 'Phương án chính: Bus B · Cổng 2 (06:54–06:59) · Plan B: Bus A · Cổng 1' : 'Primary: Bus B · Gate 2 (06:54–06:59) · Plan B: Bus A · Gate 1')}</p><div class="sw-ghost-chips"><span>MIS-0700-v1</span><span>${esc(vi ? '5% không lên được' : '5% left behind')}</span><span>${esc(isSQLiteLive() ? 'SQLite Live' : (vi ? 'Lưu offline' : 'Saved offline'))}</span></div>`;
+      ghost.innerHTML = `<small>${esc(vi ? 'Xem trước vé hành trình' : 'Boarding pass preview')}</small><strong>KTX Khu B → HCMUT (07:00)</strong><p>${esc(vi ? 'Phương án chính: Bus B · Cổng 2 (06:54–06:59) · Plan B: Bus A · Cổng 1' : 'Primary: Bus B · Gate 2 (06:54–06:59) · Plan B: Bus A · Gate 1')}</p><div class="sw-ghost-chips"><span>MIS-0700-v1</span><span>${esc(vi ? '6% không lên được' : '6% left behind')}</span><span>${esc(isSQLiteLive() ? 'SQLite Live' : (vi ? 'Lưu offline' : 'Saved offline'))}</span></div>`;
       empty.replaceChildren(left, ghost);
     }
   }
