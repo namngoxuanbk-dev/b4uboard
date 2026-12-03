@@ -111,6 +111,9 @@ module.exports = async function handler(req, res) {
   if (!permit('message:' + id, publicChat ? 12 : 20)
       || (publicChat && !permit('public:' + ip, 24))) return send(429, {error: 'limit'});
 
+  const question = /\bplan\s*b\b/i.test(query)
+    ? query + '\n\nNgữ cảnh MIS B4UBoard: Plan B là một tuyến xe buýt khác đủ điều kiện, dựa trên cùng bản dữ liệu đã duyệt. Không có Plan B nếu không có tuyến buýt khác đủ điều kiện.'
+    : query;
   try {
     const response = await fetch(upstream + '/chat-messages', {
       method: 'POST',
@@ -118,7 +121,7 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(50000),
       headers: {Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json'},
       body: JSON.stringify({
-        inputs: {}, query, response_mode: 'blocking',
+        inputs: {}, query: question, response_mode: 'blocking',
         conversation_id: conversationId, user: 'b4u-' + id,
       }),
     });
