@@ -165,8 +165,8 @@
   }
 
   const numeric = value => typeof value === 'number'
-    ? Number.isInteger(value) && value >= 0
-    : typeof value === 'string' && /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
+    ? Number.isSafeInteger(value) && value >= 0
+    : typeof value === 'string' && /^\d{1,16}$/.test(value) && Number.isSafeInteger(Number(value));
 
   function validateRequest(request) {
     const fields = {};

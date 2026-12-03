@@ -1,5 +1,19 @@
-# Vercel serves only the standalone static build (index.html).
-# Python backend, SQL and source files stay in the repo but are not uploaded.
+# Upload only the static page and its assets.
 /*
 !index.html
 !vercel.json
+!/web/
+/web/*
+!/web/campus-motion.css
+!/web/campus-spectrum-wow.css
+!/web/campus-spectrum-wow.js
+!/web/campus-spectrum.css
+!/web/decision-copy.js
+!/web/decision-engine.js
+!/web/decision-local-ui.js
+!/web/decision.css
+!/web/demo-profile.js
+!/web/mis-insights.css
+!/web/operations-content.js
+!/web/operations-local-store.js
+!/web/operations-local-ui.js

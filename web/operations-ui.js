@@ -374,11 +374,38 @@
       '</details>';
   }
 
+  function draftImpact(report) {
+    if (!report.isDraft) return '';
+    const published = office.report({dataset: 'released'});
+    const draft = office.report({dataset: 'draft'});
+    const points = new Intl.NumberFormat(language(), {signDisplay: 'exceptZero', maximumFractionDigits: 1});
+    const cards = draft.groups.map(group => {
+      const before = published.groups.find(item => item.trip.id === group.trip.id);
+      const delta = before.known && group.known ? (group.rate - before.rate) * 100 : null;
+      const direction = delta > 0 ? 'increase' : delta < 0 ? 'decrease' : 'stable';
+      const cell = (release, item) => '<div><dt>' + esc(release.id) + '</dt><dd>' +
+        esc(item.known ? pct(item.rate) : t('Chưa đủ mẫu', 'Insufficient evidence')) +
+        '<small>' + esc(count(item.left, item.attempts)) + '</small>' +
+        (item.known ? '<div class="ops-impact-meter" aria-hidden="true"><i style="--observed-share:' +
+          (item.rate * 100).toFixed(2) + '%"></i></div>' : '') + '</dd></div>';
+      return '<article class="ops-impact-route" data-direction="' + direction + '"><h3>' +
+        esc(gate(group.trip.gate) + ' · ' + bus(group.trip.id)) +
+        '</h3><dl class="ops-impact-stats">' + cell(published.release, before) + cell(draft.release, group) +
+        '</dl>' + (delta === null ? '' : '<p class="ops-impact-delta" data-direction="' + direction +
+        '">' + esc(points.format(delta) + t(' điểm phần trăm', ' percentage points')) + '</p>') + '</article>';
+    }).join('');
+    return '<section class="ops-impact ops-section" aria-labelledby="ops-impact-title"><header><h2 id="ops-impact-title">' +
+      esc(t('Tác động nếu phát hành', 'Impact if published')) + '</h2><p>' +
+      esc(t('So cùng khung giờ, toàn bộ ngày quan sát tại mỗi cổng, trước và sau khi thêm các bản ghi đã duyệt.',
+        'Compare the same time window and all observation days at each gate, before and after adding approved records.')) +
+      '</p></header><div class="ops-impact-grid">' + cards + '</div></section>';
+  }
+
   function managerPage(data, report) {
     return heading(t('Điều hành dữ liệu lên xe', 'Boarding data operations'),
       t('Theo dõi cổng thiếu mẫu hoặc có tỷ lệ cao, kiểm tra bản ghi rồi quyết định phát hành.',
         'Identify sparse or high-risk gates, review the records and decide whether to publish.')) +
-      filtersForm(report) + metrics(report) + exceptions(report) + databaseDetails() + reviewQueue(report) + charts(report) +
+      filtersForm(report) + metrics(report) + draftImpact(report) + exceptions(report) + databaseDetails() + reviewQueue(report) + charts(report) +
       '<section class="ops-card ops-section"><h2>' + esc(t('Bản ghi dùng để tính KPI', 'Observations behind the KPIs')) +
       '</h2>' + rowsTable(report.rows, 'report') + '</section>' + feedbackSummary(data);
   }

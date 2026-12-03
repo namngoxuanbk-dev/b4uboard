@@ -134,12 +134,17 @@
     return null;
   }
 
-  function getBusStats(release) {
+  function getDisplayedRelease() {
+    const student = window.B4UMISStudent;
+    return student ? student.readRelease() : getLiveRelease();
+  }
+
+  function getBusStats(release, leaveMinute = null) {
     const M = window.B4UMISModel;
     if (!release || !M) return [];
     const dt = window.B4UMISOps?.DATE || release.asOf;
     return (release.trips || []).filter(o => o.mode === 'bus').map(o => {
-      const est = M.estimate(release, o, M.minute(release.window[0]), dt);
+      const est = M.estimate(release, o, leaveMinute === null ? M.minute(release.window[0]) : leaveMinute + o.walk, dt);
       return { trip: o, est };
     });
   }
@@ -283,9 +288,9 @@
     const getItems = () => {
       const vi = isVI();
       return [
-        { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Chạy ca mẫu 07:00 → HCMUT' : 'Run 07:00 HCMUT demo', sub: vi ? 'So sánh Bus B (5%) và Bus A (20%)' : 'Compare Bus B (5%) & Bus A (20%)', tag: '07:00', run: () => window.B4UMISStudent?.open('decision', 'base') },
+        { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Chạy ca mẫu 07:00 → HCMUT' : 'Run 07:00 HCMUT demo', sub: vi ? 'So sánh giờ đến và số liệu lên xe' : 'Compare arrival and observed boarding', tag: '07:00', run: () => window.B4UMISStudent?.open('decision', 'base') },
         { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Dự báo lên xe (2 cổng KTX B)' : 'Boarding Forecast (2 gates)', sub: vi ? 'Radar áp lực lên xe theo khung giờ' : 'Gate pressure radar by window', tag: vi ? 'Dự báo' : 'Forecast', run: () => document.querySelector('#bbx-main-sidebar .bbf-nav [data-nav="forecast"]')?.click() },
-        { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Vận hành MIS · Value Chain & SQLite' : 'MIS Operations · Value Chain & SQLite', sub: vi ? 'Nhập ca cảnh báo 32/40 & phát hành MIS-PILOT-v2' : 'Submit alert 32/40 & publish MIS-PILOT-v2', tag: 'MIS', run: () => document.querySelector('#bbx-main-sidebar .bbf-nav [data-nav="operations"]')?.click() },
+        { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Vận hành MIS · Value Chain' : 'MIS Operations · Value Chain', sub: vi ? 'Nhập ca cảnh báo 32/40 & phát hành MIS-PILOT-v2' : 'Submit alert 32/40 & publish MIS-PILOT-v2', tag: 'MIS', run: () => document.querySelector('#bbx-main-sidebar .bbf-nav [data-nav="operations"]')?.click() },
         { group: vi ? 'Thao tác nhanh' : 'Quick actions', title: vi ? 'Hành trình của tôi' : 'My Journey', sub: vi ? 'Mở vé điện tử & phương án dự phòng Plan B' : 'Open digital boarding pass & Plan B', tag: vi ? 'Vé' : 'Pass', run: () => document.querySelector('#bbx-main-sidebar .bbf-nav [data-nav="journey"]')?.click() },
         ...Object.entries(CAMPUS_ETA).map(([code, eta]) => ({
           group: vi ? 'Trường đến ĐHQG-HCM' : 'VNU-HCM Campuses',
@@ -423,7 +428,7 @@
         pill.type = 'button';
         pill.className = 'sw-hero-telemetry';
         pill.innerHTML = '<i class="sw-hero-telemetry-dot"></i><div><strong></strong><span></span></div>';
-        pill.addEventListener('click', () => window.B4UMISStudent?.open('decision', 'base'));
+        pill.addEventListener('click', () => window.B4UMISStudent?.open('decision'));
         hero.append(pill);
       }
       if (busB?.est?.known) {
@@ -434,8 +439,8 @@
           ? `${busB.trip.id === 'R2' ? 'Bus B · Cổng 2' : 'Bus A · Cổng 1'} · ${boardPct}% lên được`
           : `${busB.trip.id === 'R2' ? 'Bus B · Gate 2' : 'Bus A · Gate 1'} · ${boardPct}% boarding`;
         const sub = isVI()
-          ? `${rel.id} · ${isAlert ? 'Cảnh báo đông khách' : 'Kịp giờ vào lớp 07:00'}`
-          : `${rel.id} · ${isAlert ? 'Crowding alert active' : 'On time for 07:00 class'}`;
+          ? `${rel.id} · ${isAlert ? 'Cảnh báo đông khách' : 'Dữ liệu quan sát'}`
+          : `${rel.id} · ${isAlert ? 'Crowding alert active' : 'Observed data'}`;
         pill.querySelector('strong').textContent = title;
         pill.querySelector('span').textContent = sub;
       }
@@ -450,10 +455,10 @@
           window.B4UMISStudent?.open('decision');
         });
       }
-      const rel = getLiveRelease();
+      const rel = getDisplayedRelease();
       const stats = getBusStats(rel);
       const h2Text = summary.querySelector('h2')?.textContent || '';
-      const matched = stats.find(s => h2Text.includes(s.trip.id === 'R2' ? 'Bus B' : 'Bus A')) || stats.find(s => s.trip.id === 'R2') || stats[0];
+      const matched = stats.find(s => h2Text.includes(s.trip.id === 'R2' ? 'Bus B' : 'Bus A'));
       if (matched?.est?.known && !summary.querySelector('.sw-gauge-wrap')) {
         const share = matched.est.share;
         const okPct = Math.round((1 - share) * 100);
@@ -504,12 +509,12 @@
     if (!optionsEl) return;
 
     const mainCard = results.querySelector('.mis-trip[data-role="main"]');
-    const planBCard = results.querySelector('.mis-trip[data-role="planB"]');
-    const mainId = mainCard?.dataset?.trip || 'R2';
+    const mainId = mainCard?.dataset.trip;
+    const mainTitle = mainCard?.querySelector('h3')?.textContent || '';
     const campus = document.querySelector('#mis-trip-form select[name="campus"]')?.value || 'HCMUT';
     const depart = document.querySelector('#mis-trip-form input[name="depart"]')?.value || '06:30';
-    const rel = getLiveRelease();
-    const stats = getBusStats(rel);
+    const rel = getDisplayedRelease();
+    const stats = getBusStats(rel, window.B4UMISModel.minute(depart));
     const statA = stats.find(s => s.trip.id === 'R1');
     const statB = stats.find(s => s.trip.id === 'R2');
     const pctA = statA?.est?.known ? Math.round(statA.est.share * 100) : null;
@@ -529,18 +534,19 @@
 
     const colA = pctA === null ? '#94a3b8' : pctA >= 25 ? '#f87171' : pctA >= 15 ? '#fbbf24' : '#34d399';
     const colB = pctB === null ? '#94a3b8' : pctB >= 25 ? '#f87171' : pctB >= 15 ? '#fbbf24' : '#34d399';
+    const isAMain = mainId === 'R1';
     const isBMain = mainId === 'R2';
     const lblA = pctA === null ? (vi ? 'Chưa rõ' : 'Unknown') : `${100 - pctA}% ${vi ? 'lên được' : 'board'}`;
     const lblB = pctB === null ? (vi ? 'Chưa rõ' : 'Unknown') : `${100 - pctB}% ${vi ? 'lên được' : 'board'}`;
 
     mapEl.innerHTML =
-      `<div class="sw-corridor-head"><strong>🗺️ ${esc(vi ? 'Bản đồ hành lang 2 cổng KTX Khu B' : 'Live 2-Gate Corridor Visualizer')}</strong><span>${esc(vi ? 'Bấm vào tuyến trên bản đồ để đổi ưu tiên' : 'Click a gate corridor to switch choice')}</span></div>` +
+      `<div class="sw-corridor-head"><strong>🗺️ ${esc(vi ? 'Bản đồ hành lang 2 cổng KTX Khu B' : 'Two-gate route diagram')}</strong><span>${esc(vi ? 'Chọn một tuyến đủ điều kiện trên sơ đồ' : 'Click a gate corridor to switch choice')}</span></div>` +
       `<svg class="sw-corridor-svg" viewBox="0 0 640 132" role="img" aria-label="${esc(vi ? 'Sơ đồ hành lang Cổng 1 và Cổng 2 đến ' + campus : 'Corridor diagram from Gate 1 and Gate 2 to ' + campus)}">` +
       `<defs><filter id="sw-glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
       /* Gate 1 / Bus A upper arc */
-      `<g class="sw-corridor-lane" data-sw-pick="R1" opacity="${!isBMain ? '1' : '0.78'}">` +
-        `<path d="M 86 66 C 175 18, 455 18, 554 66" fill="none" stroke="${colA}" stroke-width="${!isBMain ? 4 : 2.5}" class="sw-lane-dash ${!isBMain ? 'is-primary' : ''}" filter="url(#sw-glow)"/>` +
-        `<rect x="234" y="8" width="172" height="32" rx="16" fill="rgba(9,24,48,0.9)" stroke="${colA}" stroke-width="${!isBMain ? 2 : 1.2}"/>` +
+      `<g class="sw-corridor-lane" data-sw-pick="R1" opacity="${isAMain ? '1' : '0.78'}">` +
+        `<path d="M 86 66 C 175 18, 455 18, 554 66" fill="none" stroke="${colA}" stroke-width="${isAMain ? 4 : 2.5}" class="sw-lane-dash ${isAMain ? 'is-primary' : ''}" filter="url(#sw-glow)"/>` +
+        `<rect x="234" y="8" width="172" height="32" rx="16" fill="rgba(9,24,48,0.9)" stroke="${colA}" stroke-width="${isAMain ? 2 : 1.2}"/>` +
         `<text x="320" y="22" text-anchor="middle" fill="#fff" font-size="11" font-weight="750">${esc(vi ? 'Cổng 1 · Bus A (đi bộ 5p)' : 'Gate 1 · Bus A (5m walk)')}</text>` +
         `<text x="320" y="35" text-anchor="middle" fill="${colA}" font-size="10" font-weight="700">${esc(lblA)}</text>` +
       `</g>` +
@@ -560,10 +566,10 @@
         `<text x="589" y="63" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${esc(campus)}</text>` +
         `<text x="589" y="78" text-anchor="middle" fill="#a7f3d0" font-size="9.5" font-weight="700">${esc(rel?.id || 'MIS-0700-v1')}</text></g>` +
       `</svg>` +
-      `<div class="sw-corridor-legend"><span>${esc(vi ? 'Đang chọn chính:' : 'Active primary:')} <strong style="color:#fff">${esc(isBMain ? 'Bus B · Cổng 2' : 'Bus A · Cổng 1')}</strong></span>` +
+      `<div class="sw-corridor-legend"><span>${esc(vi ? 'Đang chọn chính:' : 'Active primary:')} <strong style="color:#fff">${esc(mainTitle)}</strong></span>` +
       `<div style="display:flex;gap:6px">` +
         `<button type="button" data-sw-pick="R2" class="${isBMain ? 'is-selected' : ''}">Bus B · ${esc(vi ? 'Cổng 2' : 'Gate 2')}</button>` +
-        `<button type="button" data-sw-pick="R1" class="${!isBMain ? 'is-selected' : ''}">Bus A · ${esc(vi ? 'Cổng 1' : 'Gate 1')}</button>` +
+        `<button type="button" data-sw-pick="R1" class="${isAMain ? 'is-selected' : ''}">Bus A · ${esc(vi ? 'Cổng 1' : 'Gate 1')}</button>` +
       `</div></div>`;
 
     if (!mapEl.dataset.swClick) {
@@ -591,11 +597,11 @@
         badge.innerHTML = '<i></i><span></span>';
         heroArt.append(badge);
       }
-      const rel = getLiveRelease();
-      const rowsCount = rel?.rows?.length || 7;
+      const rel = getDisplayedRelease();
+      badge.hidden = !rel;
       badge.querySelector('span').textContent = rel
-        ? `${rel.id} · ${rowsCount} ${isVI() ? 'chuyến quan sát' : 'observations'}`
-        : 'MIS-0700-v1';
+        ? `${rel.id} · ${rel.rows.length} ${isVI() ? 'chuyến quan sát' : 'observations'}`
+        : '';
     }
 
     // Quick Scenario Bar + Interactive Departure Time Scrubber
@@ -608,7 +614,7 @@
         { id: 'early', label: vi ? '06:15 · Sớm thoải mái' : '06:15 · Early buffer', depart: '06:15', deadline: '07:00', priority: 'default' },
         { id: 'base', label: vi ? '06:30 · Ca mẫu 07:00' : '06:30 · 07:00 demo', caseId: 'base' },
         { id: 'tight', label: vi ? '06:38 · Sát giờ lớp' : '06:38 · Tight window', depart: '06:38', deadline: '07:00', priority: 'default' },
-        { id: 'priority', label: vi ? 'Ưu tiên dễ lên xe' : 'Priority: Boarding', caseId: 'priority' },
+        { id: 'priority', label: vi ? 'Hai xe cùng kịp giờ' : 'Both buses on time', caseId: 'priority' },
         { id: 'unknown', label: vi ? 'Thiếu mẫu Cổng 2' : 'Missing Gate 2', caseId: 'unknown' },
       ];
       const curDepart = document.querySelector('#mis-trip-form input[name="depart"]')?.value || '06:30';
@@ -634,7 +640,6 @@
           if (form) {
             if (form.elements.depart) form.elements.depart.value = p.depart;
             if (form.elements.deadline) form.elements.deadline.value = p.deadline;
-            if (form.elements.priority) form.elements.priority.value = p.priority;
             form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
           }
         }
@@ -708,7 +713,7 @@
     const fc = document.getElementById('mis-forecast');
     if (!fc) return;
     const heroArt = fc.querySelector('.mis-art-forecast');
-    const rel = getLiveRelease();
+    const rel = getDisplayedRelease();
     if (heroArt && rel) {
       let badge = heroArt.querySelector('.sw-hero-badge');
       if (!badge) {
@@ -741,9 +746,11 @@
     const diffPts = Math.round((worst.est.share - best.est.share) * 100);
     const anyHigh = stats.some(s => s.est.share >= 0.15);
     const bestName = best.trip.id === 'R2' ? (vi ? 'Cổng 2 · Bus B' : 'Gate 2 · Bus B') : (vi ? 'Cổng 1 · Bus A' : 'Gate 1 · Bus A');
-    const deltaLabel = diffPts > 0
-      ? (vi ? `${bestName} ít rủi ro hơn ${diffPts}%` : `${bestName} is ${diffPts}% lower risk`)
-      : (vi ? 'Hai cổng có mức rủi ro tương đương' : 'Equal risk across gates');
+    const deltaLabel = stats.length === 1
+      ? (vi ? 'Chỉ một cổng đủ mẫu' : 'Only one gate has sufficient evidence')
+      : diffPts > 0
+        ? (vi ? `${bestName} thấp hơn ${diffPts} điểm phần trăm` : `${bestName} is ${diffPts} percentage points lower`)
+        : (vi ? 'Hai cổng có tỷ lệ tương đương' : 'Similar rates across gates');
 
     const rowsHtml = stats.map(({ trip, est }) => {
       const pct = est.share * 100;
@@ -755,7 +762,7 @@
       return `<div class="sw-radar-row"><div class="sw-radar-meta"><strong>${esc(gateName)}</strong><span>${pct.toFixed(1).replace('.0','')}% · ${est.left}/${est.attempts} ${esc(vi ? 'lượt không lên được' : 'left behind')}</span></div><div class="sw-radar-track"><div class="sw-radar-fill ${cls}" style="width:${fillW}%"></div><i class="sw-radar-thresh" data-label="${esc(vi ? 'Ngưỡng 15%' : '15% alert')}"></i></div></div>`;
     }).join('');
 
-    radar.innerHTML = `<div class="sw-radar-head"><h2>⚡ ${esc(vi ? 'So sánh áp lực lên xe giữa 2 cổng' : 'Gate Boarding Pressure Comparison')}</h2><span class="sw-radar-delta ${anyHigh && best.est.share >= 0.15 ? 'is-warn' : ''}">${esc(deltaLabel)}</span></div><div class="sw-radar-rows">${rowsHtml}</div><div class="sw-radar-foot"><span>${esc(vi ? 'Bản công bố hiện hành:' : 'Active release:')} <strong>${esc(rel.id)}</strong></span><span>${esc(vi ? 'Vạch đứng là ngưỡng cảnh báo mô phỏng 15%.' : 'Vertical marker shows the 15% illustrative alert threshold.')}</span></div>`;
+    radar.innerHTML = `<div class="sw-radar-head"><h2>⚡ ${esc(vi ? 'So sánh áp lực lên xe giữa 2 cổng' : 'Gate Boarding Pressure Comparison')}</h2><span class="sw-radar-delta ${anyHigh && best.est.share >= 0.15 ? 'is-warn' : ''}">${esc(deltaLabel)}</span></div><div class="sw-radar-rows">${rowsHtml}</div><div class="sw-radar-foot"><span>${esc(vi ? 'Bản dữ liệu đang xem:' : 'Displayed release:')} <strong>${esc(rel.id)}</strong></span><span>${esc(vi ? 'Vạch đứng là ngưỡng cảnh báo mô phỏng 15%.' : 'Vertical marker shows the 15% illustrative alert threshold.')}</span></div>`;
   }
 
   /* --------------------------------------------------------------------------
@@ -822,7 +829,9 @@
 
       const ghost = document.createElement('div');
       ghost.className = 'sw-ghost-pass';
-      ghost.innerHTML = `<small>${esc(vi ? 'Xem trước vé hành trình' : 'Boarding pass preview')}</small><strong>KTX Khu B → HCMUT (07:00)</strong><p>${esc(vi ? 'Phương án chính: Bus B · Cổng 2 (06:54–06:59) · Plan B: Bus A · Cổng 1' : 'Primary: Bus B · Gate 2 (06:54–06:59) · Plan B: Bus A · Gate 1')}</p><div class="sw-ghost-chips"><span>MIS-0700-v1</span><span>${esc(vi ? '5% không lên được' : '5% left behind')}</span><span>${esc(isSQLiteLive() ? 'SQLite Live' : (vi ? 'Lưu offline' : 'Saved offline'))}</span></div>`;
+      const sampleBus = getBusStats(window.B4UMISModel.fixture()).find(({trip}) => trip.id === 'R2');
+      const sampleRisk = sampleBus.est.displayPct + (vi ? ' không lên được' : ' left behind');
+      ghost.innerHTML = `<small>${esc(vi ? 'Xem trước vé hành trình' : 'Boarding pass preview')}</small><strong>KTX Khu B → HCMUT (07:00)</strong><p>${esc(vi ? 'Phương án chính: Bus B · Cổng 2 (06:54–06:59) · Plan B: Bus A · Cổng 1' : 'Primary: Bus B · Gate 2 (06:54–06:59) · Plan B: Bus A · Gate 1')}</p><div class="sw-ghost-chips"><span>MIS-0700-v1</span><span>${esc(sampleRisk)}</span><span>${esc(isSQLiteLive() ? 'SQLite' : (vi ? 'Bộ mẫu demo' : 'Demo sample'))}</span></div>`;
       empty.replaceChildren(left, ghost);
     }
   }

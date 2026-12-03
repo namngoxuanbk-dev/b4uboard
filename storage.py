@@ -4,6 +4,7 @@ import secrets
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
+from math import floor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -377,7 +378,7 @@ def risk_level(share, known=True):
 def display_percent(share):
     if share is None:
         return None
-    return f'{round(share * 100)}%'
+    return f'{floor(share * 100 + 0.5)}%'
 
 
 def evidence_for(trip, release, departure):

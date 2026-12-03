@@ -10,6 +10,8 @@ Bộ source gồm giao diện HTML, CSS, JavaScript, backend Python và dữ li�
 | Vận hành MIS, nhập liệu, duyệt và dashboard | `web/operations-ui.js`, `web/operations.css`, `web/operations-content.js` |
 | Gọi API và hiển thị trạng thái SQLite | `web/database-client.js`, `web/database.css` |
 | API, cơ sở dữ liệu và dữ liệu mẫu | `server.py`, `storage.py`, `schema.sql`, `seed.sql` |
+| Thẻ giải thích quyết định và so sánh dự thảo | `web/mis-insights.css`, `web/decision-ui.js`, `web/operations-ui.js` |
+| Giao diện và lưu trữ riêng cho bản tĩnh | `web/decision-local-ui.js`, `web/operations-local-{store,ui}.js` |
 | Ảnh gốc | `web/assets/` |
 
 Backend ghép các file giao diện khi khởi động. Sau khi sửa JS, CSS hoặc HTML, khởi động lại backend rồi tải lại trang. Lệnh bên dưới chạy bản thử với tệp SQLite riêng.
@@ -43,6 +45,13 @@ python3 server.py
 ```
 
 Backend dùng thư viện chuẩn của Python và chỉ lắng nghe trên máy đang chạy. Phần nhập liệu, duyệt và lưu hành trình hoạt động khi máy ngắt Internet. Truy cập lại bằng cùng địa chỉ và trình duyệt để mở hành trình của khách đã lưu.
+
+## Tài khoản demo trên trình duyệt
+
+Ở màn hình đăng nhập, chọn **Tạo tài khoản demo** để lưu tên hiển thị và
+trường. Bạn có thể mở lại hoặc chỉnh hồ sơ trên cùng trình duyệt. Hồ sơ này
+không yêu cầu mật khẩu và sử dụng chung dữ liệu của phiên demo trên thiết bị.
+Chức năng đăng ký và xác thực tài khoản thật cần dịch vụ phía máy chủ.
 
 ## Kịch bản trình diễn
 
@@ -82,8 +91,11 @@ Vai trò và số liệu được thiết kế cho demo môn MIS. Backend tạo 
 ## Deploy bản demo tĩnh lên Vercel
 
 Import repo GitHub, chọn thư mục gốc và preset **Other**. `vercel.json`
-sao chép `index.html` vào `dist/`. Bản demo dùng dữ liệu trình duyệt và
-không cần cài dependencies hoặc khai báo biến môi trường.
+sao chép `index.html` và CSS, JavaScript cần thiết vào `dist/`. Bản tĩnh và
+backend dùng chung bộ quy tắc xếp hạng trong `web/decision-engine.js`. Bản demo
+dùng dữ liệu trình duyệt và không cần cài dependencies hay khai báo biến môi trường.
+Trình duyệt đã lưu dữ liệu từ bản demo cũ tiếp tục dùng bản đó để giữ đúng lịch sử.
+Ca thử 07:00 luôn sử dụng bộ mẫu đã cập nhật.
 
 Luồng dùng API và ghi dữ liệu bền vững chạy bằng `server.py` (Python 3.10+)
 với SQLite trên máy chủ. Cấu hình Vercel này chỉ phục vụ bản tĩnh. Để đưa

@@ -1,0 +1,236 @@
+#bb-forecast :is(.mis-insight, .ops-impact) {
+  --insight-ink: #152b4d;
+  --insight-muted: #465d75;
+  --insight-accent: #145a59;
+  --insight-line: #badbdc;
+  --insight-surface: #fff;
+  --insight-gradient: linear-gradient(120deg, #edf5ff, #effbf6);
+  --insight-increase: #8a361e;
+  --insight-increase-bg: #ffede2;
+  --insight-decrease: #145a45;
+  --insight-decrease-bg: #e1f6ec;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 21px);
+  border: 1px solid var(--insight-line);
+  border-radius: 16px;
+  background: var(--insight-gradient);
+  color: var(--insight-ink);
+  overflow-wrap: anywhere;
+}
+
+#bb-forecast .mis-insight {
+  display: grid;
+  gap: 7px;
+  margin-block: 10px;
+  border-inline-start: 4px solid var(--insight-accent);
+}
+
+#bb-forecast .mis-insight-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  color: var(--insight-accent);
+}
+
+#bb-forecast .mis-insight-heading > strong {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+#bb-forecast .mis-insight-heading > span {
+  padding: 2px 7px;
+  border: 1px solid var(--insight-line);
+  border-radius: 999px;
+  background: var(--insight-surface);
+  color: var(--insight-accent);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#bb-forecast .mis-insight .mis-insight-body {
+  margin: 0;
+  color: var(--insight-ink);
+  line-height: 1.5;
+}
+
+#bb-forecast .mis-insight-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-block-start: 7px;
+  border-block-start: 1px solid var(--insight-line);
+  color: var(--insight-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+#bb-forecast .ops-impact { margin-block: 13px; }
+
+#bb-forecast .ops-impact :is(h2, h3, p, dl) { margin: 0; }
+#bb-forecast .ops-impact > header { display: grid; gap: 4px; }
+#bb-forecast .ops-impact p { color: var(--insight-muted); }
+
+#bb-forecast .ops-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 9px;
+  margin-block-start: 12px;
+}
+
+#bb-forecast .ops-impact-route {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--insight-line);
+  border-radius: 12px;
+  background: var(--insight-surface);
+}
+
+#bb-forecast .ops-impact-route h3 { color: var(--insight-ink); font-size: 16px; }
+
+#bb-forecast .ops-impact-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr));
+  gap: 6px 14px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+#bb-forecast .ops-impact-stats dt { color: var(--insight-muted); font-size: 12px; }
+#bb-forecast .ops-impact-stats dd { margin: 2px 0 0; font-weight: 720; }
+
+#bb-forecast .ops-impact .ops-impact-delta {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--insight-gradient);
+  color: var(--insight-accent);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#bb-forecast .ops-impact-delta[data-direction="increase"] {
+  background: var(--insight-increase-bg);
+  color: var(--insight-increase);
+}
+
+#bb-forecast .ops-impact-delta[data-direction="decrease"] {
+  background: var(--insight-decrease-bg);
+  color: var(--insight-decrease);
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(.mis-insight, .ops-impact) {
+  --insight-ink: #eaf3ff;
+  --insight-muted: #aec5df;
+  --insight-accent: #9ce1d0;
+  --insight-line: #31546c;
+  --insight-surface: #13243d;
+  --insight-gradient: linear-gradient(120deg, #152b47, #12313a);
+  --insight-increase: #ffd4bb;
+  --insight-increase-bg: #472d26;
+  --insight-decrease: #b2efda;
+  --insight-decrease-bg: #173c38;
+}
+
+@media (forced-colors: active) {
+  #bb-forecast :is(.mis-insight, .ops-impact, .ops-impact-route) { border-color: CanvasText; }
+}
+
+#bb-forecast .ops-impact-stats small {
+  display: block;
+  color: var(--insight-muted);
+  font-weight: 500;
+}
+
+#bb-forecast .ops-impact-meter {
+  height: 5px;
+  margin-block-start: 6px;
+  border-radius: 99px;
+  background: var(--insight-line);
+}
+
+#bb-forecast .ops-impact-meter i {
+  display: block;
+  width: var(--observed-share);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--insight-accent);
+}
+
+#bb-forecast .ops-impact-route[data-direction="increase"] .ops-impact-stats > div:last-child i {
+  background: var(--insight-increase);
+}
+
+#bbl .bbl-demo-profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+#bbl .bbl-demo-profile button,
+#bbl .bbl-profile-actions button {
+  border: 1px solid #91b5df;
+  border-radius: 9px;
+  background: #eaf4ff;
+  color: #164a7b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 7px 12px;
+  overflow-wrap: anywhere;
+}
+
+#bbl .bbl-demo-profile button[hidden] { display: none; }
+
+#bbl .bbl-profile-dialog {
+  width: min(420px, calc(100% - 30px));
+  max-height: calc(100dvh - 30px);
+  overflow: auto;
+  padding: clamp(18px, 4vw, 26px);
+  border: 1px solid #a6cadc;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f0f7ff, #f6fffc);
+  color: #152f51;
+  box-shadow: 0 20px 60px #132e5c44;
+}
+
+#bbl .bbl-profile-dialog::backdrop { background: #0e254873; }
+
+#bbl .bbl-profile-dialog form,
+#bbl .bbl-profile-dialog label {
+  display: grid;
+  gap: 6px;
+}
+
+#bbl .bbl-profile-dialog form { gap: 12px; }
+#bbl .bbl-profile-dialog :is(h2, p) { margin: 0; }
+#bbl .bbl-profile-dialog h2 { font-size: clamp(20px, 5vw, 26px); }
+#bbl .bbl-profile-dialog label { font-weight: 650; }
+
+#bbl .bbl-profile-dialog :is(input, select) {
+  min-width: 0;
+  min-height: 42px;
+  padding: 5px 9px;
+  border: 1px solid #a6bad3;
+  border-radius: 9px;
+  background: white;
+  color: #152f51;
+  font: inherit;
+}
+
+#bbl .bbl-profile-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+#bbl .bbl-profile-actions button[type="submit"] { background: #1e52a0; color: white; }
+#bbl .bbl-profile-dialog [role="alert"] { color: #8c2b26; }
+
+#bbl :is(.bbl-demo-profile, .bbl-profile-dialog) :focus-visible {
+  outline: 2px solid #2661ab;
+  outline-offset: 3px;
+}

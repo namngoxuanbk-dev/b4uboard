@@ -29,7 +29,6 @@
     ? t('unknown') : clock(option.earliest) + '–' + clock(option.latest);
   const shortGate = gate => gate ? t(gate) : '';
   const optionName = id => ({R1: 'Bus A', R2: 'Bus B', ride: t('ride'), walk: t('foot')}[id] || id);
-  const sourceNote = () => '<p class="mis-note">' + e(t('note')) + '</p>';
 
   function read(key) {
     try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
@@ -109,7 +108,6 @@
 
   const campusChoices = () => M.CAMPUS.map(value => [value, value]);
   const gateChoices = () => M.GATES.map(value => [value, t(value)]);
-  const priorities = () => ['default', 'boarding'].map(value => [value, t(value)]);
 
   function button(action, label, value = '', type = '') {
     return '<button type="button" class="mis-button' + (type ? ' ' + type : '') +
@@ -149,20 +147,28 @@
     return first ? [first, ...result.ranked.filter(option => option.id !== first.id)] : [];
   }
 
-  function why(first, backup, recommended) {
-    if (!backup) return t(first.band === 'uncertain' ? 'onlyUncertain' : first.band === 'late' ? 'onlyLate' : 'noPlanB');
-    if (selected && selected !== recommended) return '';
-    if (first.id === 'R2' && backup.id === 'R1' && request.priority === 'boarding' && first.band === backup.band) return t('whyBoarding');
-    if (first.id === 'R2' && backup.id === 'R1' && request.depart === '06:30' && request.deadline === '07:00'
-      && first.latest === 419 && backup.latest === 425) return t('whyDefault');
-    return t(first.band === backup.band && first.latest < backup.latest ? 'whyTime' : 'whyOther');
+  function decisionInsight(first, backup, ranked, release) {
+    const isRecommendation = first.id === ranked[0].id;
+    const alternative = ranked[1];
+    let reason = 'whyOther';
+    if (!isRecommendation) reason = 'whySelected';
+    else if (alternative && first.band !== alternative.band) reason = 'whyBand';
+    else if (first.evidence && alternative?.evidence && first.evidence.share < alternative.evidence.share) reason = 'whyEvidence';
+    else if (alternative && first.latest < alternative.latest) reason = 'whyTime';
+    const buffer = M.minute(request.deadline) - first.latest;
+    return '<aside class="mis-insight"><div class="mis-insight-heading"><strong>' + e(t('decisionReason')) +
+      '</strong><span>' + e(release.id) + '</span></div><p class="mis-insight-body">' + e(t(reason)) +
+      '</p><div class="mis-insight-meta"><span>' + e(t(buffer < 0 ? 'timeOver' : 'timeBuffer')) +
+      ': <strong>' + e(Math.abs(buffer) + ' ' + t('min')) + '</strong></span>' +
+      (!backup ? '<span>' + e(t('noBusBackup')) + '</span>' : '') + '</div></aside>';
   }
 
   function releaseInfo(release) {
     return '<p class="mis-release"><strong>' + e(t('snapshot')) + '</strong> ' + e(release.id) +
       '<span>' + e(t('campus')) + ' ' + e(release.campus) + '</span><span>' +
       e(t('current')) + ' ' + e(release.asOf) + '</span><span>' +
-      e(t('validTo')) + ' ' + e(release.validThrough) + '</span></p>';
+      e(t('validTo')) + ' ' + e(release.validThrough) + '</span><span>' +
+      e(t('source')) + ' · ' + e(release.source) + '</span></p>';
   }
 
   function releaseFooter(release) {
@@ -170,7 +176,7 @@
     const label = '<p class="mis-note">' + e(t(scenarioRelease ? 'caseMode' : 'liveMode')) + '</p>';
     return label + releaseInfo(release) +
       (!office.connected() ? '<p class="mis-note">' + e(t('dbCached')) + '</p>' : '') +
-      (scenarioRelease ? sourceNote() + '<div class="mis-actions">' + button('live', 'useLive') + '</div>' : '');
+      (scenarioRelease ? '<div class="mis-actions">' + button('live', 'useLive') + '</div>' : '');
   }
 
   function updateHome() {
@@ -181,7 +187,7 @@
     target.innerHTML = '<div class="mis-kicker">' + e(t(scenarioRelease ? 'sample' : 'liveMode')) + '</div>' +
       (top ? '<h2>' + e(optionName(top.id)) + ' <small>' + e(shortGate(top.gate)) + '</small></h2>' +
         '<p>' + e(arrivalRange(top)) + ' · ' + e(t(top.band)) + '</p>' : '<p>' + e(t(output.state === 'input' ? 'formError' : output.state)) + '</p>') +
-      (scenarioRelease ? sourceNote() : '');
+      (scenarioRelease ? releaseInfo(scenarioRelease) : '');
   }
 
   function renderHome() {
@@ -198,7 +204,7 @@
     studio.innerHTML = hero('studio', 'formIntro', 'studio') +
       '<div class="mis-studio-grid"><form id="mis-trip-form" class="mis-panel" novalidate><h2>' + e(t('plan')) + '</h2>' +
       '<div class="mis-fields">' + field('campus', campusChoices()) + field('gate', gateChoices()) +
-      field('depart') + field('deadline') + field('budget') + field('walk') + field('priority', priorities()) +
+      field('depart') + field('deadline') + field('budget') + field('walk') +
       '</div><button class="mis-button is-primary mis-submit" type="submit">' + e(t('compare')) + '</button>' +
       '<details class="mis-details"><summary>' + e(t('variants')) + '</summary><div class="mis-test-actions">' +
       button('case', 'sample', 'base') + button('case', 'sameArrival', 'priority') + button('case', 'missingBusB', 'unknown') +
@@ -214,7 +220,8 @@
     const result = comparison(release);
     const plans = order(result);
     const first = plans[0];
-    const backup = plans[1];
+    const backup = M.findPlanB(first, result.ranked);
+    const additional = plans.filter(option => option !== first && option !== backup);
     const reasons = result.other.map(option => {
       const text = option.reasons.map(code => code === 'unknown' ? t('unknown') + ' · ' + t('noBoarding') : t(code)).join(' · ');
       const schedule = option.evidence && !option.evidence.known && option.schedule
@@ -227,14 +234,13 @@
     const error = result.state !== 'ready'
       ? '<p class="mis-alert" role="status">' + e(t(result.state === 'input' ? 'formError' : result.state)) +
         (referenceRoute ? ' · ' + e(referenceRoute) : '') + '</p>' : '';
-    const note = first ? why(first, backup, result.ranked[0]?.id) : '';
-    const remaining = plans.length > 2
+    const remaining = additional.length
       ? '<details class="mis-details"><summary>' + e(t('remaining')) + '</summary><div class="mis-options">' +
-        plans.slice(2).map(option => trip(option, 'additional', true)).join('') + '</div></details>' : '';
+        additional.map(option => trip(option, 'additional', true)).join('') + '</div></details>' : '';
     target.innerHTML = '<h2>' + e(t('results')) + '</h2>' + error + (first ?
       '<div class="mis-options">' + trip(first, 'main') + (backup ? trip(backup, 'planB', true) : '') + '</div>' +
       (window.B4UCampusMotion?.arrivalTimeline(first, backup, request.deadline, optionName) || '') +
-      (note ? '<p class="mis-rationale">' + e(note) + '</p>' : '') +
+      decisionInsight(first, backup, result.ranked, release) +
       '<div class="mis-actions">' + button('save', 'save', '', 'is-primary') + button('go', 'forecast', 'forecast', 'is-subtle') +
       '</div>' + remaining : '') +
       (reasons ? '<section class="mis-panel mis-exclusions"><h3>' + e(t('other')) + '</h3><ul>' + reasons + '</ul></section>' : '') +
@@ -365,7 +371,7 @@
     go(view);
   }
 
-  window.B4UMISStudent = Object.freeze({open: openStudent});
+  window.B4UMISStudent = Object.freeze({open: openStudent, readRelease: releaseForTrip});
 
   const originalContext = legacy.setContext;
   legacy.setContext = function (patch) {
