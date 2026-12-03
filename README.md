@@ -46,12 +46,45 @@ python3 server.py
 
 Backend dùng thư viện chuẩn của Python và chỉ lắng nghe trên máy đang chạy. Phần nhập liệu, duyệt và lưu hành trình hoạt động khi máy ngắt Internet. Truy cập lại bằng cùng địa chỉ và trình duyệt để mở hành trình của khách đã lưu.
 
-## Tài khoản demo trên trình duyệt
+## Sign in và Sign up trên Vercel
 
-Ở màn hình đăng nhập, chọn **Tạo tài khoản demo** để lưu tên hiển thị và
-trường. Bạn có thể mở lại hoặc chỉnh hồ sơ trên cùng trình duyệt. Hồ sơ này
-không yêu cầu mật khẩu và sử dụng chung dữ liệu của phiên demo trên thiết bị.
-Chức năng đăng ký và xác thực tài khoản thật cần dịch vụ phía máy chủ.
+Bản tĩnh dùng Supabase Auth cho đăng ký email, xác nhận email, đăng nhập
+và đăng xuất. PostgreSQL lưu hành trình, Plan B, kết quả lên xe và phiên bản
+dữ liệu khi lưu. Row Level Security giới hạn mỗi tài khoản vào hành trình của
+chính mình. Khách demo tiếp tục dùng dữ liệu trình duyệt.
+
+1. Tạo một dự án Supabase. Trong **Authentication → Providers → Email**,
+   bật Email và yêu cầu xác nhận email. Đặt độ dài mật khẩu tối thiểu 12 ký tự.
+2. Trong **Authentication → URL Configuration**, đặt **Site URL** và cho phép
+   chuyển hướng về `https://b4uboardd.vercel.app/`. Dùng SMTP riêng cho bản
+   public để gửi email xác nhận cho người dùng ngoài nhóm dự án.
+3. Chạy migration [account_journeys](supabase/migrations/20261203000000_account_journeys.sql)
+   trong Supabase SQL Editor hoặc qua Supabase CLI.
+4. Trong **Vercel → Project → Settings → Environment Variables**, đặt
+   `B4U_SUPABASE_URL` là Project URL và `B4U_SUPABASE_PUBLISHABLE_KEY` là khóa
+   công khai bắt đầu bằng `sb_publishable_`. Chọn môi trường **Production** và
+   redeploy. Build chỉ đưa hai giá trị công khai này vào trình duyệt.
+   Giữ secret key và `service_role` trong hệ thống quản trị của Supabase.
+5. Thử đăng ký, xác nhận email, đăng nhập, lưu một hành trình rồi mở lại bằng
+   trình duyệt khác. Dùng tài khoản thứ hai kiểm tra không đọc được hành trình
+   của tài khoản thứ nhất.
+
+Khi chưa cấu hình Supabase, màn hình hiện trạng thái dịch vụ và vẫn cho vào
+chế độ khách. Hành trình khách nằm trên thiết bị. Hành trình tài khoản cần kết
+nối để đồng bộ.
+
+## Đối chiếu với báo cáo MIS
+
+[B4UBoard Master Report](B4UBoard_Master_Report_FINAL_SUBMISSION.docx), mục 4.3
+và Bảng 4.4, quy định dùng cùng một bản dữ liệu cho Decision Studio và Dự báo.
+Mẫu cơ sở là Bus A **24/120** và Bus B **5/84**. Giao diện hiển thị số lượt,
+ngày quan sát, nguồn và phiên bản. Dự báo chỉ đưa ra tỷ lệ khi có ít nhất ba
+chuyến qua hai ngày học. Quản lý có thể so sánh bản công bố với bản đã duyệt
+trước khi phát hành.
+
+Luồng nhập, duyệt và phát hành MIS vẫn dùng SQLite khi chạy backend Python.
+Bản Vercel mô phỏng luồng vận hành trong trình duyệt. PostgreSQL trong bản
+Vercel phục vụ hành trình cá nhân, với quyền sinh viên tách khỏi vai trò MIS demo.
 
 ## Kịch bản trình diễn
 
@@ -93,7 +126,8 @@ Vai trò và số liệu được thiết kế cho demo môn MIS. Backend tạo 
 Import repo GitHub, chọn thư mục gốc và preset **Other**. `vercel.json`
 sao chép `index.html` và CSS, JavaScript cần thiết vào `dist/`. Bản tĩnh và
 backend dùng chung bộ quy tắc xếp hạng trong `web/decision-engine.js`. Bản demo
-dùng dữ liệu trình duyệt và không cần cài dependencies hay khai báo biến môi trường.
+chạy chế độ khách từ dữ liệu trình duyệt. Xác thực tài khoản dùng hai biến
+môi trường công khai ở trên.
 Trình duyệt đã lưu dữ liệu từ bản demo cũ tiếp tục dùng bản đó để giữ đúng lịch sử.
 Ca thử 07:00 luôn sử dụng bộ mẫu đã cập nhật.
 

@@ -125,7 +125,10 @@
       ? '<small>' + summary.left + '/' + summary.attempts + ' ' + e(t('sampleSize')) + ' · ' +
         summary.departures + ' ' + e(t('departures')) + ' · ' + summary.days + ' ' + e(t('days')) + '</small>' : '';
     const period = withPeriod && summary.first ? '<small>' + e(summary.first) + ' – ' + e(summary.last) + '</small>' : '';
-    return '<div class="mis-evidence' + (summary.known ? '' : ' is-unknown') + '">' + prefix + count + period + '</div>';
+    const coverage = summary.known ? '' : '<small class="mis-coverage">' + e(t('coverageMinimum')) + ' · ' +
+      e(t('departures')) + ' <strong>' + Math.min(summary.departures, 3) + '/3</strong> · ' +
+      e(t('days')) + ' <strong>' + Math.min(summary.days, 2) + '/2</strong></small>';
+    return '<div class="mis-evidence' + (summary.known ? '' : ' is-unknown') + '">' + prefix + count + period + coverage + '</div>';
   }
 
   function trip(option, role, interactive = false) {

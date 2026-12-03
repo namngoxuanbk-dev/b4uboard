@@ -44,8 +44,14 @@
 
   const previousRequest = read(requestKey);
   const request = {...M.DEFAULTS, ...(previousRequest && typeof previousRequest === 'object' ? previousRequest : {})};
-  let saved = read(planKey);
-  if (!saved?.main || !saved.request || !saved.savedAt || !saved.release) saved = null;
+  const validPlan = plan => plan?.main && plan.request && plan.savedAt && plan.release ? plan : null;
+  let saved = validPlan(read(planKey));
+  let accountRevision = 0;
+  let loadingJourney = false;
+  let failedJourney = false;
+  let writingJourney = false;
+  const signedIn = () => Boolean(window.B4UAccounts?.active());
+
   let referenceRoute = '';
   let selected = null;
   let lastView = '';
@@ -126,7 +132,10 @@
       ? '<small>' + summary.left + '/' + summary.attempts + ' ' + e(t('sampleSize')) + ' · ' +
         summary.departures + ' ' + e(t('departures')) + ' · ' + summary.days + ' ' + e(t('days')) + '</small>' : '';
     const period = withPeriod && summary.first ? '<small>' + e(summary.first) + ' – ' + e(summary.last) + '</small>' : '';
-    return '<div class="mis-evidence' + (summary.known ? '' : ' is-unknown') + '">' + prefix + count + period + '</div>';
+    const coverage = summary.known ? '' : '<small class="mis-coverage">' + e(t('coverageMinimum')) + ' · ' +
+      e(t('departures')) + ' <strong>' + Math.min(summary.departures, 3) + '/3</strong> · ' +
+      e(t('days')) + ' <strong>' + Math.min(summary.days, 2) + '/2</strong></small>';
+    return '<div class="mis-evidence' + (summary.known ? '' : ' is-unknown') + '">' + prefix + count + period + coverage + '</div>';
   }
 
   function trip(option, role, interactive = false) {
@@ -304,10 +313,13 @@
           (saved.outcome ? '<p role="status">' + e(t(saved.outcome)) + '</p>' :
             '<div class="mis-actions">' + button('outcome', 'boarded', 'boarded') + button('outcome', 'missed', 'missed') + '</div>') +
           '</div>' : '');
+    } else if (loadingJourney || failedJourney) {
+      content = '<div class="mis-panel" role="status"><p>' + e(t(loadingJourney ? 'cloudLoading' : 'cloudError')) +
+        '</p>' + (failedJourney ? button('retry-cloud', 'retry') : '') + '</div>';
     } else content = '<div class="mis-panel mis-empty"><h2>' + e(t('noJourney')) + '</h2>' +
       button('go', 'compare', 'decision', 'is-primary') + '</div>';
     journey.innerHTML = hero('journey', 'journeyIntro', 'journey') + content +
-      (legacy.getSaved?.() ? '<div class="mis-actions">' + button('archive', 'legacy', '', 'is-subtle') + '</div>' : '');
+      (!signedIn() && legacy.getSaved?.() ? '<div class="mis-actions">' + button('archive', 'legacy', '', 'is-subtle') + '</div>' : '');
   }
 
   function render(view = root.dataset.view) {
@@ -400,7 +412,51 @@
     else document.getElementById('mis-results')?.focus({preventScroll: true});
   });
 
-  main.addEventListener('click', event => {
+  async function loadJourney() {
+    const revision = ++accountRevision;
+    saved = signedIn() ? null : validPlan(read(planKey));
+    failedJourney = false;
+    loadingJourney = signedIn();
+    if (root.dataset.view === 'journey') renderJourney();
+    if (!loadingJourney) return;
+    try {
+      const plan = await window.B4UAccounts.readJourney();
+      if (revision === accountRevision) saved = validPlan(plan);
+    } catch {
+      if (revision === accountRevision) failedJourney = true;
+    } finally {
+      if (revision === accountRevision) {
+        loadingJourney = false;
+        if (root.dataset.view === 'journey') renderJourney();
+      }
+    }
+  }
+
+  async function persistJourney(plan) {
+    if (writingJourney) return null;
+    const revision = accountRevision;
+    if (signedIn()) {
+      writingJourney = true;
+      try {
+        await window.B4UAccounts.writeJourney(plan);
+      } catch {
+        if (revision === accountRevision) announce(t('cloudError'));
+        return null;
+      } finally {
+        writingJourney = false;
+      }
+      if (revision !== accountRevision) return null;
+      saved = plan;
+      failedJourney = false;
+      return 'cloudSaved';
+    }
+    saved = plan;
+    return write(planKey, plan) ? 'browserSaved' : 'savedTemporary';
+  }
+
+  document.addEventListener('b4u:account-change', () => { void loadJourney(); });
+
+  main.addEventListener('click', async event => {
     const control = event.target.closest('[data-mis-action]');
     if (!control) return;
     const {misAction: action, misValue: value} = control.dataset;
@@ -417,12 +473,13 @@
       const result = comparison(release);
       const [choice] = order(result);
       if (!choice) return;
-      saved = {request: {...request}, main: choice, planB: M.findPlanB(choice, result.ranked),
-        release: release.id, scenario: Boolean(scenarioRelease),
-        savedAt: new Date().toISOString(), outcome: null};
-      const persisted = write(planKey, saved);
-      go('journey');
-      announce(t(persisted ? 'browserSaved' : 'savedTemporary'));
+      if (loadingJourney) return;
+      const resultKey = await persistJourney({request: {...request}, main: choice, planB: M.findPlanB(choice, result.ranked),
+        release: release.id, scenario: Boolean(scenarioRelease), savedAt: new Date().toISOString(), outcome: null});
+      if (resultKey) {
+        go('journey');
+        announce(t(resultKey));
+      }
     }
     if (action === 'recheck' && saved) {
       scenarioRelease = null;
@@ -431,16 +488,15 @@
       referenceRoute = '';
       go('decision');
     }
+    if (action === 'retry-cloud') await loadJourney();
     if (action === 'delete' && saved && window.confirm(t('sureDelete'))) {
-      write(planKey, null);
-      saved = null;
-      renderJourney();
+      if (await persistJourney(null)) renderJourney();
     }
     if (action === 'outcome' && saved && ['boarded', 'missed'].includes(value)) {
-      saved.outcome = value;
-      write(planKey, saved);
-      office.trackOutcome(saved);
-      renderJourney();
+      if (await persistJourney({...saved, outcome: value})) {
+        if (!signedIn()) office.trackOutcome(saved);
+        renderJourney();
+      }
     }
     if (action === 'archive') {
       archived = !archived;

@@ -26,3 +26,4 @@ web/database-client.js
 web/database.css
 web/decision-ui.js
 web/operations-ui.js
+supabase/
