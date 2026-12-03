@@ -43,13 +43,14 @@
   launcher.type = 'button';
   launcher.className = 'ahihi-launcher';
   launcher.setAttribute('aria-haspopup', 'dialog');
-  launcher.innerHTML = '<i aria-hidden="true">✦</i><span>Ahihi</span>';
+  const logo = '<img class="ahihi-mark" src="./web/ahihi-logo.png" width="42" height="42" alt="">';
+  launcher.innerHTML = logo + '<span>B4UBoard Ahihi</span>';
 
   const dialog = document.createElement('dialog');
   dialog.className = 'ahihi-dialog';
   dialog.setAttribute('aria-labelledby', 'ahihi-title');
   dialog.innerHTML = `
-    <header class="ahihi-head"><i aria-hidden="true">✦</i><div><h2 id="ahihi-title">B4UBoard Ahihi</h2><p></p></div>
+    <header class="ahihi-head">${logo}<div><h2 id="ahihi-title">B4UBoard Ahihi</h2><p></p></div>
       <button type="button" data-ahihi="close">×</button></header>
     <div class="ahihi-toolbar"><span data-ahihi="connection" hidden></span><button type="button" data-ahihi="reset"></button></div>
     <div class="ahihi-content">

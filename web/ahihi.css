@@ -29,17 +29,14 @@
 
 html:is(.bbl-locked, .b4u-about-active) .ahihi-launcher { display: none; }
 
-.ahihi-launcher i, .ahihi-head i {
-  display: grid;
+.ahihi-mark {
   flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background: linear-gradient(145deg, #dcf1ff, #90e9cc);
-  color: #12365a;
-  font-style: normal;
 }
+
+.ahihi-launcher .ahihi-mark { width: 34px; height: 34px; }
 
 .ahihi-dialog {
   z-index: 600;
@@ -75,7 +72,6 @@ html:is(.bbl-locked, .b4u-about-active) .ahihi-launcher { display: none; }
     linear-gradient(120deg, #152f6c, #12625f);
 }
 
-.ahihi-head i { width: 41px; height: 41px; font-size: 22px; }
 .ahihi-head h2 { margin: 0; font-size: clamp(19px, 5vw, 23px); line-height: 1.2; letter-spacing: -.025em; }
 .ahihi-head p { margin: 3px 0 0; font-size: 12px; color: #e1f6ff; }
 
