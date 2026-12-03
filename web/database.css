@@ -1,0 +1,22 @@
+
+#bbx-operations .ops-db-status {
+  display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
+  color: #24456e; background: #edf6ff; border: 1px solid #c3d6ef;
+  padding: 5px 9px; border-radius: 8px; margin-bottom: 10px; font-size: 12px;
+}
+#bbx-operations .ops-db-status[data-connected="false"] { background: #fff5e5; color: #5b3915; border-color: #e0b983; }
+#bbx-operations .ops-db-status .mis-button {
+  min-height: 33px; font-size: 12px; padding: 4px 8px; margin-inline-start: auto;
+}
+#bbx-operations .ops-db-audit { background: #fff; border: 1px solid #d2ddeb; border-radius: 10px; margin-block: 10px; padding: 9px 12px; }
+#bbx-operations .ops-db-counts { display: flex; flex-wrap: wrap; gap: 7px 13px; }
+#bbx-operations .ops-db-counts > div { flex: 1 1 126px; padding: 5px 7px; background: #edf4fe; border-radius: 6px; }
+#bbx-operations .ops-db-counts dt { color: #314968; font-size: 12px; }
+#bbx-operations .ops-db-counts dd { margin: 0; font-size: 18px; font-weight: 750; }
+#bbx-operations .ops-db-log { margin: 6px 0 0; padding-inline-start: 22px; font-size: 12px; color: #314968; }
+#bb-forecast .mis-button:disabled { cursor: wait; opacity: .64; }
+.b4u-db-start {
+  position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 2147483600;
+  max-width: 650px; margin: 0 auto; padding: 12px 14px; border-radius: 9px;
+  background: #182a45; color: #fff; font: 600 14px system-ui, sans-serif;
+}

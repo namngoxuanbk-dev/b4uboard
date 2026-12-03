@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+data/*.sqlite3*
+
+# Local tooling / third-party material (not part of B4UBoard)
+node_modules/
+ui-ux-pro-max-skill-main/
+backups/
+*.sqlite3
+.vercel/
+
+# Local credentials, caches and generated output
+.envrc
+.npmrc
+.pypirc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+/data/
+*.log
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db
+/.venv/
+/venv/
+/build/
+/dist/

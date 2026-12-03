@@ -1,0 +1,5 @@
+# Vercel serves only the standalone static build (index.html).
+# Python backend, SQL and source files stay in the repo but are not uploaded.
+/*
+!index.html
+!vercel.json
