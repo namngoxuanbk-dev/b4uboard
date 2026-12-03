@@ -52,10 +52,10 @@ module.exports = async function handler(req, res) {
   const upstream = (process.env.DIFY_API_URL?.trim() || cloud)
     .replace(/\/+$/, '').replace(/\/chat-messages$/, '');
   const apiKey = process.env.DIFY_API_KEY?.trim();
-  const accessCode = process.env.COPILOT_ACCESS_CODE;
+  const accessCode = process.env.COPILOT_ACCESS_CODE || '';
+  const publicChat = !accessCode;
   const configuration = [
     !apiKey && 'DIFY_API_KEY is missing',
-    !accessCode && 'COPILOT_ACCESS_CODE is missing',
     upstream !== cloud && 'DIFY_API_URL must point to the Dify Cloud API',
   ].filter(Boolean);
   if (configuration.length) {
@@ -64,7 +64,7 @@ module.exports = async function handler(req, res) {
   }
   const key = mac(apiKey, 'ahihi:' + accessCode);
   const id = sessionId(req.headers.cookie, key);
-  if (req.method === 'GET') return send(200, {unlocked: Boolean(id)});
+  if (req.method === 'GET') return send(200, {unlocked: Boolean(id), public: publicChat});
 
   const origin = req.headers.origin;
   if (origin !== 'https://' + req.headers.host || req.headers['sec-fetch-site'] === 'cross-site') {
@@ -79,12 +79,12 @@ module.exports = async function handler(req, res) {
     try { body = JSON.parse(body); } catch { return send(400, {error: 'invalid'}); }
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return send(400, {error: 'invalid'});
+  const ip = String(req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
   if (body.action === 'unlock') {
     if (id) return send(200, {unlocked: true});
-    const ip = String(req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-    if (!permit('unlock:' + ip, 8)) return send(429, {error: 'limit'});
-    if (typeof body.code !== 'string' || body.code.length > 256
-      || !equal(mac(key, body.code), mac(key, accessCode))) return send(401, {error: 'code'});
+    if (!permit('unlock:' + ip, publicChat ? 16 : 8)) return send(429, {error: 'limit'});
+    if (!publicChat && (typeof body.code !== 'string' || body.code.length > 256
+      || !equal(mac(key, body.code), mac(key, accessCode)))) return send(401, {error: 'code'});
     const session = randomUUID() + '.' + (Math.floor(Date.now() / 1000) + SESSION_SECONDS);
     res.setHeader('Set-Cookie', cookie(session + '.' + mac(key, 'session:' + session), SESSION_SECONDS));
     return send(200, {unlocked: true});
@@ -108,7 +108,8 @@ module.exports = async function handler(req, res) {
     }
     conversationId = previous;
   }
-  if (!permit('message:' + id, 20)) return send(429, {error: 'limit'});
+  if (!permit('message:' + id, publicChat ? 12 : 20)
+      || (publicChat && !permit('public:' + ip, 24))) return send(429, {error: 'limit'});
 
   try {
     const response = await fetch(upstream + '/chat-messages', {

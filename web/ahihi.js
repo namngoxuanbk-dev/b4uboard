@@ -79,6 +79,7 @@
   let conversation = '';
   let available = false;
   let unlocked = false;
+  let publicChat = false;
   let waiting = false;
   let notice = null;
   let generation = 0;
@@ -101,7 +102,7 @@
     compose.querySelector('button').textContent = t[10];
     question.placeholder = t[9];
     question.setAttribute('aria-label', t[9]);
-    unlock.hidden = !available || unlocked;
+    unlock.hidden = !available || unlocked || publicChat;
     compose.hidden = !available || !unlocked;
     for (const control of [code, question, compose.querySelector('button'), unlock.querySelector('button')]) {
       control.disabled = waiting;
@@ -188,20 +189,40 @@
     render();
   }
 
-  launcher.addEventListener('click', async () => {
-    dialog.showModal();
+  async function openChat() {
+    if (!dialog.open) dialog.showModal();
     if (waiting) return;
+    const turn = generation;
+    waiting = true;
+    notice = 11;
+    render();
     try {
-      unlocked = (await request()).unlocked;
+      const info = await request();
+      if (turn !== generation) return;
+      publicChat = info.public;
+      unlocked = info.unlocked;
+      if (publicChat && !unlocked) unlocked = (await request({action: 'unlock'})).unlocked;
+      if (turn !== generation) return;
       available = true;
       notice = null;
-    } catch {
+    } catch (error) {
+      if (turn !== generation) return;
       available = false;
       unlocked = false;
-      notice = 17;
+      notice = error.message === 'limit' ? 14 : 17;
+    } finally {
+      if (turn === generation) {
+        waiting = false;
+        render();
+        if (available && dialog.open) (unlocked ? question : code).focus();
+      }
     }
-    render();
-    if (available) (unlocked ? question : code).focus();
+  }
+  launcher.addEventListener('click', openChat);
+  document.addEventListener('b4u:ahihi-question', event => {
+    if (typeof event.detail !== 'string') return;
+    if (!question.value.trim()) question.value = event.detail.slice(0, question.maxLength);
+    void openChat();
   });
   close.addEventListener('click', () => dialog.close());
   reset.addEventListener('click', () => { clearChat(); question.focus(); });
@@ -265,7 +286,11 @@
       if (error.message === 'locked' || error.message === 'conversation') {
         unlocked = error.message !== 'locked';
         conversation = '';
-        notice = unlocked ? 15 : 16;
+        notice = unlocked || publicChat ? 15 : 16;
+        if (publicChat && !unlocked) {
+          unlocked = await request({action: 'unlock'}).then(() => true, () => false);
+          if (turn !== generation) return;
+        }
       } else {
         notice = error.message === 'limit' ? 14 : 15;
       }

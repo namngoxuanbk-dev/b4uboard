@@ -202,3 +202,22 @@ html[data-sw-theme="midnight"] .ahihi-dialog :is(.ahihi-starters, .ahihi-unlock,
 html[data-sw-theme="midnight"] .ahihi-bubble[data-role="user"] { background: #224466; }
 html[data-sw-theme="midnight"] .ahihi-status[data-error="true"] { color: #ffb9ad; }
 html[data-sw-theme="midnight"] .ahihi-dialog form button { background: #245c9c; }
+
+#bb-forecast .mis-button.is-ahihi {
+  border-color: #9acdc7;
+  color: #185651;
+  background: linear-gradient(115deg, #edf4ff, #e7f8f1);
+}
+#bb-forecast .mis-button.is-ahihi::before {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-inline-end: 5px;
+  vertical-align: middle;
+  background: url("./ahihi-logo.png") center / contain no-repeat;
+  content: "";
+}
+html[data-sw-theme="midnight"] #bb-forecast .mis-button.is-ahihi {
+  background: #173a46;
+  color: #d7fff1;
+}

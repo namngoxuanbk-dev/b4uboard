@@ -383,6 +383,10 @@
   /* --------------------------------------------------------------------------
      7. HOME HERO PARALLAX, ROUTE LABELS, TELEMETRY PILL, RADIAL GAUGE & SHORTCUTS
      -------------------------------------------------------------------------- */
+  function setText(element, value) {
+    if (element && element.textContent !== value) element.textContent = value;
+  }
+
   function enhanceHome() {
     const hero = document.querySelector('#bboard-home .b4home-hero');
     if (hero) {
@@ -420,7 +424,7 @@
       const busB = stats.find(s => s.trip.id === 'R2') || stats[0];
       const formCampus = document.querySelector('#mis-home-form select[name="campus"]')?.value || 'HCMUT';
       const endLbl = hero.querySelector('.campus-rail-label.is-end');
-      if (endLbl) endLbl.textContent = formCampus;
+      setText(endLbl, formCampus);
 
       let pill = hero.querySelector('.sw-hero-telemetry');
       if (!pill) {
@@ -441,8 +445,8 @@
         const sub = isVI()
           ? `${rel.id} · ${isAlert ? 'Cảnh báo đông khách' : 'Dữ liệu quan sát'}`
           : `${rel.id} · ${isAlert ? 'Crowding alert active' : 'Observed data'}`;
-        pill.querySelector('strong').textContent = title;
-        pill.querySelector('span').textContent = sub;
+        setText(pill.querySelector('strong'), title);
+        setText(pill.querySelector('span'), sub);
       }
     }
 
@@ -495,7 +499,7 @@
         pill.className = 'sw-card-pill';
         btn.append(pill);
       }
-      pill.textContent = isVI() ? spec.vi : spec.en;
+      setText(pill, isVI() ? spec.vi : spec.en);
     });
   }
 
@@ -599,9 +603,9 @@
       }
       const rel = getDisplayedRelease();
       badge.hidden = !rel;
-      badge.querySelector('span').textContent = rel
+      setText(badge.querySelector('span'), rel
         ? `${rel.id} · ${rel.rows.length} ${isVI() ? 'chuyến quan sát' : 'observations'}`
-        : '';
+        : '');
     }
 
     // Quick Scenario Bar + Interactive Departure Time Scrubber
@@ -666,7 +670,7 @@
       if (formDepart && slider && document.activeElement !== slider) {
         const m = minutes(formDepart);
         if (m !== null && m >= 375 && m <= 405) slider.value = String(m);
-        if (readout) readout.textContent = formDepart;
+        setText(readout, formDepart);
       }
     }
 
@@ -722,7 +726,7 @@
         badge.innerHTML = '<i></i><span></span>';
         heroArt.append(badge);
       }
-      badge.querySelector('span').textContent = `${rel.id} · ${rel.window.join('–')}`;
+      setText(badge.querySelector('span'), `${rel.id} · ${rel.window.join('–')}`);
     }
 
     const options = fc.querySelector('.mis-options');
@@ -1001,12 +1005,13 @@
     enhanceLoginNetwork();
     enhanceSidebar();
     enhanceTopSearch();
-    enhanceHome();
-    enhanceStudio();
-    enhanceForecast();
-    enhanceJourney();
-    enhanceOperations();
-    localizeMixedText();
+    const view = document.getElementById('bb-forecast')?.dataset.view;
+    if (view === 'home') enhanceHome();
+    else if (view === 'decision') enhanceStudio();
+    else if (view === 'forecast') enhanceForecast();
+    else if (view === 'journey') enhanceJourney();
+    else if (view === 'operations') enhanceOperations();
+    else if (['settings', 'notifications', 'routes'].includes(view)) localizeMixedText();
     triggerViewEntrance();
   }
   const scheduleSync = () => {

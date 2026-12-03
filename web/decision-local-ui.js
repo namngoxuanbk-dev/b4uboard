@@ -252,7 +252,7 @@
       (window.B4UCampusMotion?.arrivalTimeline(first, backup, request.deadline, optionName) || '') +
       decisionInsight(first, backup, result.ranked, release) +
       '<div class="mis-actions">' + button('save', 'save', '', 'is-primary') + button('go', 'forecast', 'forecast', 'is-subtle') +
-      '</div>' + remaining : '') +
+      button('ask-ahihi', 'askAhihi', '', 'is-ahihi') + '</div>' + remaining : '') +
       (reasons ? '<section class="mis-panel mis-exclusions"><h3>' + e(t('other')) + '</h3><ul>' + reasons + '</ul></section>' : '') +
       (result.state === 'outside' ? '<div class="mis-actions">' + button('case', 'sample', 'base', 'is-primary') +
         button('go', 'routes', 'routes') + '</div>' : '') +
@@ -468,6 +468,14 @@
       render();
     }
     if (action === 'choose') { selected = value; updateResults(); }
+    if (action === 'ask-ahihi') {
+      const release = releaseForTrip();
+      const [choice] = order(comparison(release));
+      if (!choice) return;
+      const terms = {...request, trip: optionName(choice.id), release: release.id};
+      const draft = t('ahihiDraft').replace(/\{(\w+)\}/g, (_, key) => terms[key]);
+      document.dispatchEvent(new CustomEvent('b4u:ahihi-question', {detail: draft}));
+    }
     if (action === 'save') {
       const release = releaseForTrip();
       const result = comparison(release);

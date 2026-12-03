@@ -1,0 +1,63 @@
+/* Loaded after the legacy scene styles so each control keeps a coherent color pair. */
+#bb-forecast :is(.product-network, .b4mis-catalogue) > summary {
+  min-height: 44px;
+  align-content: center;
+  padding-inline-start: 14px;
+  padding-inline-end: 14px;
+  font-weight: 720;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast {
+  color-scheme: dark;
+  --midnight-control: #142843;
+  --midnight-panel: #142640;
+  --midnight-edge: #58769b;
+  --midnight-label: #edf6ff;
+  --midnight-soft: #bad0ea;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(#mis-home, #mis-studio, #bbx-operations, #bbx-settings, #bbx-reports, #bbx-routes, .bbf-topbar)
+:is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  background: var(--midnight-control) !important;
+  border-color: var(--midnight-edge) !important;
+  color: var(--midnight-label) !important;
+  -webkit-text-fill-color: var(--midnight-label) !important;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast option {
+  background: var(--midnight-control);
+  color: var(--midnight-label);
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(input, textarea)::placeholder {
+  color: var(--midnight-soft) !important;
+  -webkit-text-fill-color: var(--midnight-soft) !important;
+  opacity: 1;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(.product-network, .b4mis-details, .mis-details, .ops-details, .jr-advanced-inline),
+html[data-sw-theme="midnight"] #bb-forecast #mis-studio .mis-fields > .mis-field {
+  background: var(--midnight-panel) !important;
+  border-color: var(--midnight-edge) !important;
+  color: var(--midnight-label) !important;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(.product-network, .b4mis-details, .mis-details, .ops-details, .jr-advanced-inline) > summary {
+  background: transparent !important;
+  color: var(--midnight-label) !important;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(.product-network, .b4mis-catalogue) > summary:hover {
+  background: #203b5a !important;
+  border-radius: 11px;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(.product-network, .b4mis-catalogue) :is(a, button):not([aria-current="page"]) {
+  color: #b8dbff !important;
+  background-color: var(--midnight-control) !important;
+}
+
+html[data-sw-theme="midnight"] #bb-forecast :is(button, input, select, summary, a, textarea):focus-visible {
+  outline: 2px solid #83e3d5 !important;
+  outline-offset: 3px;
+}

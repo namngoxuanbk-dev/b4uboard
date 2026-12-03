@@ -124,7 +124,8 @@ Vai trò và số liệu được thiết kế cho demo môn MIS. Backend tạo 
 ## Deploy bản demo tĩnh lên Vercel
 
 Import repo GitHub, chọn thư mục gốc và preset **Other**. `vercel.json`
-sao chép `index.html` và CSS, JavaScript cần thiết vào `dist/`. Bản tĩnh và
+tạo `dist/` từ `index.html`, CSS và JavaScript. Ảnh nhúng được đưa ra thành
+tệp có tên theo nội dung để trình duyệt tải riêng và lưu cache. Bản tĩnh và
 backend dùng chung bộ quy tắc xếp hạng trong `web/decision-engine.js`. Bản demo
 chạy chế độ khách từ dữ liệu trình duyệt. Xác thực tài khoản dùng hai biến
 môi trường công khai ở trên.
@@ -140,17 +141,22 @@ cùng cơ chế xác thực thay cho vai trò demo.
 ## B4UBoard Ahihi trên Vercel
 
 Ahihi là chatbot trong ứng dụng, dùng Dify Chatflow qua REST. Vercel Function
-`/api/ahihi` đọc `DIFY_API_URL`, `DIFY_API_KEY` và `COPILOT_ACCESS_CODE`
-trong môi trường Production. URL mặc định là `https://api.dify.ai/v1`.
+`/api/ahihi` đọc `DIFY_API_KEY` trong môi trường Production.
+`COPILOT_ACCESS_CODE` và `DIFY_API_URL` là tùy chọn. URL mặc định là `https://api.dify.ai/v1`.
 Khi endpoint báo 503, Vercel Runtime Logs cho biết tên biến thiếu hoặc sai cấu hình.
 Build tĩnh không cần và không xuất các biến này.
 
-Mã truy cập mở phiên 4 giờ trong cookie HttpOnly. Cuộc trò chuyện dùng
+Khi có mã truy cập, hệ thống yêu cầu mã để mở phiên. Khi bỏ biến mã và
+triển khai lại, khách mở chat không cần mã. Cả hai chế độ dùng phiên
+4 giờ trong cookie HttpOnly. Cuộc trò chuyện dùng
 một định danh ngẫu nhiên và giữ ngữ cảnh bằng mã cuộc trò chuyện được ký.
 Giao diện gửi nội dung câu hỏi sang Dify và giữ transcript trong bộ nhớ tab.
-Hạn mức yêu cầu đơn giản áp dụng trên từng instance Vercel Function.
+Hạn mức yêu cầu áp dụng trên từng instance Vercel Function. Chế độ công khai
+giới hạn theo phiên và IP.
 Khi mở rộng thử nghiệm công khai, cấu hình hạn mức ở lớp Vercel Firewall.
 
 Các câu hỏi gợi ý dựa trên ca MIS 07:00, độ phủ quan sát theo cổng và Plan B.
+Trong Decision Studio, **Hỏi Ahihi về kết quả** tạo câu hỏi nháp kèm tuyến,
+giờ đi và mã dữ liệu để sinh viên kiểm tra trước khi gửi.
 Chatbot giải thích và gợi ý. Quy tắc xếp hạng và dữ liệu đã duyệt vẫn nằm trong
 Decision Studio. Bản Python cục bộ tiếp tục chạy độc lập với dịch vụ chat.
